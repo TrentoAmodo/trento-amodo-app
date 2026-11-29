@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../theme/spacing.dart';
+import '../../components/primary_button.dart';
+import '../../components/secondary_button.dart';
+import '../../components/input_field.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -21,10 +25,19 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 const Text('Your city, your way.'),
                 const SizedBox(height: AppSpacing.xl),
-                ElevatedButton(
-                  onPressed: () {},
-                  child: const Text('Find a route'),
+                const InputField(
+                  hint: 'Starting point',
+                  icon: Icons.my_location,
                 ),
+                const SizedBox(height: AppSpacing.md),
+                const InputField(
+                  hint: 'Destination',
+                  icon: Icons.location_on_outlined,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                PrimaryButton(text: 'Find a route', onPressed: () {}),
+                const SizedBox(height: AppSpacing.md),
+                SecondaryButton(text: 'Learn more', onPressed: () {}),
               ],
             ),
           ),
