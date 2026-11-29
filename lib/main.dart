@@ -1,0 +1,21 @@
+import 'package:material_ui/material_ui.dart';
+import 'theme/theme.dart';
+import 'screens/home/home_screen.dart';
+
+void main() {
+  runApp(const TrentoAModo());
+}
+
+class TrentoAModo extends StatelessWidget {
+  const TrentoAModo({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'TrentoAModo',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.dark,
+      home: const HomeScreen(),
+    );
+  }
+}
