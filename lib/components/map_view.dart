@@ -3,7 +3,12 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 class MapView extends StatelessWidget {
-  const MapView({super.key});
+  final bool showTiles;
+
+  const MapView({
+    super.key,
+    this.showTiles = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -12,7 +17,17 @@ class MapView extends StatelessWidget {
         initialCenter: LatLng(46.0748, 11.1217),
         initialZoom: 14,
       ),
-      children: const [],
+      children: [
+        if (showTiles)
+          TileLayer(
+            urlTemplate:
+                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            userAgentPackageName: 'org.trentoamodo.app',
+          ),
+        const SimpleAttributionWidget(
+          source: Text('© OpenStreetMap contributors'),
+        ),
+      ],
     );
   }
 }
