@@ -46,4 +46,23 @@ void main() {
       isFalse,
     );
   });
+    test('Returns true when the user grants location permission', () async {
+    final service = LocationService(
+      permissionRequester: () async => LocationPermission.whileInUse,
+    );
+
+    final result = await service.requestPermission();
+
+    expect(result, isTrue);
+  });
+
+  test('Returns false when the user denies location permission', () async {
+    final service = LocationService(
+      permissionRequester: () async => LocationPermission.denied,
+    );
+
+    final result = await service.requestPermission();
+
+    expect(result, isFalse);
+  });
 }
