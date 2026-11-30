@@ -119,6 +119,46 @@ void main() {
     await tester.tap(find.text('Allow location for navigation'));
     await tester.pumpAndSettle();
 
-    expect(result, isTrue);
+      expect(result, isTrue);
+  });
+
+  testWidgets('Returns false when location permission is denied',
+      (WidgetTester tester) async {
+    bool? result;
+
+    final service = LocationService(
+      permissionRequester: () async =>
+          LocationPermission.denied,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                result = await Navigator.push<bool>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => LocationPermissionScreen(
+                      locationService: service,
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Open permission screen'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open permission screen'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Allow location for navigation'));
+    await tester.pumpAndSettle();
+
+    expect(result, isFalse);
   });
 }
