@@ -48,7 +48,10 @@ class LocationPermissionScreen extends StatelessWidget {
                     width: double.infinity,
                     child: PrimaryButton(
                       text: 'Allow location for navigation',
-                      onPressed: () {},
+                      onPressed: () async {
+                        final service = locationService ?? LocationService();
+                        await service.requestPermission();
+                      },
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
