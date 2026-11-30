@@ -161,4 +161,47 @@ void main() {
 
     expect(result, isFalse);
   });
+    testWidgets('Returns false when location permission is skipped',
+      (WidgetTester tester) async {
+    bool? result;
+    int requestCount = 0;
+
+    final service = LocationService(
+      permissionRequester: () async {
+        requestCount++;
+        return LocationPermission.whileInUse;
+      },
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                result = await Navigator.push<bool>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => LocationPermissionScreen(
+                      locationService: service,
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Open permission screen'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open permission screen'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Not now · View route only'));
+    await tester.pumpAndSettle();
+
+    expect(result, isFalse);
+    expect(requestCount, 0);
+  });
 }
