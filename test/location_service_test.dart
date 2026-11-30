@@ -65,4 +65,15 @@ void main() {
 
     expect(result, isFalse);
   });
+    test('Returns false when permission request fails', () async {
+    final service = LocationService(
+      permissionRequester: () async {
+        throw Exception('Permission request failed');
+      },
+    );
+
+    final result = await service.requestPermission();
+
+    expect(result, isFalse);
+  });
 }
