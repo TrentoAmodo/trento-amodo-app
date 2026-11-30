@@ -63,7 +63,11 @@ class LocationPermissionScreen extends StatelessWidget {
                     width: double.infinity,
                     child: SecondaryButton(
                       text: 'Not now · View route only',
-                      onPressed: () {},
+                      onPressed: () {
+                        if (Navigator.canPop(context)) {
+                          Navigator.pop(context, false);
+                        }
+                      },
                     ),
                   ),
                 ],
