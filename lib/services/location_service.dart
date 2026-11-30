@@ -1,10 +1,9 @@
 import 'package:geolocator/geolocator.dart';
 
 class LocationService {
-  LocationService({
-    Future<LocationPermission> Function()? permissionRequester,
-  }) : _permissionRequester =
-           permissionRequester ?? Geolocator.requestPermission;
+  LocationService({Future<LocationPermission> Function()? permissionRequester})
+    : _permissionRequester =
+          permissionRequester ?? Geolocator.requestPermission;
 
   final Future<LocationPermission> Function() _permissionRequester;
 
@@ -14,6 +13,7 @@ class LocationService {
   }
 
   Future<bool> requestPermission() async {
-    return false;
+    final permission = await _permissionRequester();
+    return isPermissionGranted(permission);
   }
 }
