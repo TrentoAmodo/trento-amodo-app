@@ -13,7 +13,11 @@ class LocationService {
   }
 
   Future<bool> requestPermission() async {
-    final permission = await _permissionRequester();
-    return isPermissionGranted(permission);
+    try {
+      final permission = await _permissionRequester();
+      return isPermissionGranted(permission);
+    } on Exception {
+      return false;
+    }
   }
 }
