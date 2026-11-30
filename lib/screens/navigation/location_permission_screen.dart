@@ -4,9 +4,12 @@ import '../../components/primary_button.dart';
 import '../../components/secondary_button.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
+import '../../services/location_service.dart';
 
 class LocationPermissionScreen extends StatelessWidget {
-  const LocationPermissionScreen({super.key});
+  const LocationPermissionScreen({super.key, this.locationService});
+
+  final LocationService? locationService;
 
   @override
   Widget build(BuildContext context) {

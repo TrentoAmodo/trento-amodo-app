@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trento_amodo/screens/navigation/location_permission_screen.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:trento_amodo/services/location_service.dart';
 
 void main() {
   testWidgets('Location permission screen displays both options',
@@ -14,5 +16,70 @@ void main() {
     expect(find.text('Use your location?'), findsOneWidget);
     expect(find.text('Allow location for navigation'), findsOneWidget);
     expect(find.text('Not now · View route only'), findsOneWidget);
+  });
+    testWidgets('Does not request permission when screen opens',
+      (WidgetTester tester) async {
+    int requestCount = 0;
+
+    final service = LocationService(
+      permissionRequester: () async {
+        requestCount++;
+        return LocationPermission.whileInUse;
+      },
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LocationPermissionScreen(locationService: service),
+      ),
+    );
+
+    expect(requestCount, 0);
+  });
+
+  testWidgets('Allow button requests location permission',
+      (WidgetTester tester) async {
+    int requestCount = 0;
+
+    final service = LocationService(
+      permissionRequester: () async {
+        requestCount++;
+        return LocationPermission.whileInUse;
+      },
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LocationPermissionScreen(locationService: service),
+      ),
+    );
+
+    await tester.tap(find.text('Allow location for navigation'));
+    await tester.pumpAndSettle();
+
+    expect(requestCount, 1);
+  });
+
+  testWidgets('Not now button does not request location permission',
+      (WidgetTester tester) async {
+    int requestCount = 0;
+
+    final service = LocationService(
+      permissionRequester: () async {
+        requestCount++;
+        return LocationPermission.denied;
+      },
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LocationPermissionScreen(locationService: service),
+      ),
+    );
+
+    await tester.tap(find.text('Not now · View route only'));
+    await tester.pumpAndSettle();
+
+    expect(requestCount, 0);
   });
 }
