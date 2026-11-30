@@ -20,4 +20,30 @@ void main() {
       isFalse,
     );
   });
+    test('Location access is allowed with always permission', () {
+    final service = LocationService();
+
+    expect(
+      service.isPermissionGranted(LocationPermission.always),
+      isTrue,
+    );
+  });
+
+  test('Location access is blocked when permanently denied', () {
+    final service = LocationService();
+
+    expect(
+      service.isPermissionGranted(LocationPermission.deniedForever),
+      isFalse,
+    );
+  });
+
+  test('Location access is blocked when permission is unknown', () {
+    final service = LocationService();
+
+    expect(
+      service.isPermissionGranted(LocationPermission.unableToDetermine),
+      isFalse,
+    );
+  });
 }
