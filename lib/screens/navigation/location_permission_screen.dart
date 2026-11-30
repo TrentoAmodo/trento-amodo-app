@@ -50,7 +50,11 @@ class LocationPermissionScreen extends StatelessWidget {
                       text: 'Allow location for navigation',
                       onPressed: () async {
                         final service = locationService ?? LocationService();
-                        await service.requestPermission();
+                        final granted = await service.requestPermission();
+
+                        if (context.mounted && Navigator.canPop(context)) {
+                          Navigator.pop(context, granted);
+                        }
                       },
                     ),
                   ),
