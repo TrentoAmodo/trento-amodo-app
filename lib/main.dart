@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'theme/theme.dart';
-import 'screens/home/home_screen.dart';
+import 'screens/onboarding/welcome_screen.dart';
 
 void main() {
   runApp(const TrentoAModo());
@@ -15,7 +15,7 @@ class TrentoAModo extends StatelessWidget {
       title: 'TrentoAModo',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
-      home: const HomeScreen(),
+      home: const WelcomeScreen(),
     );
   }
 }
