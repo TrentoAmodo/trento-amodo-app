@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trento_amodo/components/map_view.dart';
 import 'package:trento_amodo/screens/routes/route_search_screen.dart';
 import 'package:trento_amodo/components/primary_button.dart';
+import 'package:trento_amodo/screens/filters/route_filters_screen.dart';
 void main() {
   testWidgets('Route search screen displays the map',
       (WidgetTester tester) async {
@@ -193,5 +194,37 @@ testWidgets('Button is disabled again when a field is cleared',
   );
 
   expect(button.onPressed, isNull);
+});
+testWidgets('Valid input opens route preferences',
+    (WidgetTester tester) async {
+  await tester.pumpWidget(
+    const MaterialApp(
+      home: RouteSearchScreen(showTiles: false),
+    ),
+  );
+
+  await tester.enterText(
+    find.byType(TextField).first,
+    'Piazza Duomo',
+  );
+
+  await tester.enterText(
+    find.byType(TextField).last,
+    'Trento Station',
+  );
+
+  await tester.pump();
+
+  await tester.tap(find.text('Choose route preferences'));
+  await tester.pumpAndSettle();
+
+  expect(find.byType(RouteFiltersScreen), findsOneWidget);
+
+  final screen = tester.widget<RouteFiltersScreen>(
+    find.byType(RouteFiltersScreen),
+  );
+
+  expect(screen.destination, 'Piazza Duomo');
+  expect(screen.startingPoint, 'Trento Station');
 });
 }
