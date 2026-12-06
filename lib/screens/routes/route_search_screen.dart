@@ -7,7 +7,6 @@ import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../filters/route_filters_screen.dart';
 
-
 class RouteSearchScreen extends StatefulWidget {
   final bool showTiles;
 
@@ -36,17 +35,17 @@ class _RouteSearchScreenState extends State<RouteSearchScreen> {
     setState(() {});
   }
 
-void openRoutePreferences() {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => RouteFiltersScreen(
-        destination: destinationController.text.trim(),
-        startingPoint: startingPointController.text.trim(),
+  void openRoutePreferences() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => RouteFiltersScreen(
+          destination: destinationController.text.trim(),
+          startingPoint: startingPointController.text.trim(),
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   @override
   void dispose() {
@@ -72,10 +71,17 @@ void openRoutePreferences() {
                   alignment: Alignment.topRight,
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
-                    child: IconButton(
-                      icon: const Icon(Icons.settings_outlined),
-                      tooltip: 'Settings',
-                      onPressed: () {},
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: IconButton(
+                        icon: const Icon(Icons.settings_outlined),
+                        tooltip: 'Settings',
+                        onPressed: () {},
+                      ),
                     ),
                   ),
                 ),
@@ -120,13 +126,15 @@ void openRoutePreferences() {
                               ),
                               const SizedBox(height: AppSpacing.lg),
                               InputField(
-                                hint: 'Destination',
+                                label: 'Destination',
+                                hint: 'e.g. Piazza Duomo',
                                 icon: Icons.location_on_outlined,
                                 controller: destinationController,
                               ),
                               const SizedBox(height: AppSpacing.md),
                               InputField(
-                                hint: 'Starting point',
+                                label: 'Starting point',
+                                hint: 'e.g. Trento Station',
                                 icon: Icons.my_location,
                                 controller: startingPointController,
                               ),
@@ -135,7 +143,10 @@ void openRoutePreferences() {
                                 width: double.infinity,
                                 child: PrimaryButton(
                                   text: 'Choose route preferences',
-                                  onPressed: isInputValid ? openRoutePreferences : null,
+                                  icon: Icons.arrow_forward,
+                                  onPressed: isInputValid
+                                      ? openRoutePreferences
+                                      : null,
                                 ),
                               ),
                             ],
