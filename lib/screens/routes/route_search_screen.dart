@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../components/map_view.dart';
 
 class RouteSearchScreen extends StatelessWidget {
   final bool showTiles;
@@ -10,6 +11,8 @@ class RouteSearchScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold();
+    return Scaffold(
+      body: MapView(showTiles: showTiles),
+    );
   }
 }
