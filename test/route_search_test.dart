@@ -227,4 +227,39 @@ testWidgets('Valid input opens route preferences',
   expect(screen.destination, 'Piazza Duomo');
   expect(screen.startingPoint, 'Trento Station');
 });
+testWidgets('Input is preserved when returning from route preferences',
+    (WidgetTester tester) async {
+  await tester.pumpWidget(
+    const MaterialApp(
+      home: RouteSearchScreen(showTiles: false),
+    ),
+  );
+
+  await tester.enterText(
+    find.byType(TextField).first,
+    'Piazza Duomo',
+  );
+
+  await tester.enterText(
+    find.byType(TextField).last,
+    'Trento Station',
+  );
+
+  await tester.pump();
+
+  await tester.tap(find.text('Choose route preferences'));
+  await tester.pumpAndSettle();
+
+  expect(find.byType(RouteFiltersScreen), findsOneWidget);
+
+  Navigator.of(
+    tester.element(find.byType(RouteFiltersScreen)),
+  ).pop();
+
+  await tester.pumpAndSettle();
+
+  expect(find.byType(RouteSearchScreen), findsOneWidget);
+  expect(find.text('Piazza Duomo'), findsOneWidget);
+  expect(find.text('Trento Station'), findsOneWidget);
+});
 }

@@ -5,6 +5,8 @@ import '../../components/input_field.dart';
 import '../../components/primary_button.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
+import '../filters/route_filters_screen.dart';
+
 
 class RouteSearchScreen extends StatefulWidget {
   final bool showTiles;
@@ -33,6 +35,18 @@ class _RouteSearchScreenState extends State<RouteSearchScreen> {
   void updateInput() {
     setState(() {});
   }
+
+void openRoutePreferences() {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => RouteFiltersScreen(
+        destination: destinationController.text.trim(),
+        startingPoint: startingPointController.text.trim(),
+      ),
+    ),
+  );
+}
 
   @override
   void dispose() {
@@ -121,7 +135,7 @@ class _RouteSearchScreenState extends State<RouteSearchScreen> {
                                 width: double.infinity,
                                 child: PrimaryButton(
                                   text: 'Choose route preferences',
-                                  onPressed: isInputValid ? () {} : null,
+                                  onPressed: isInputValid ? openRoutePreferences : null,
                                 ),
                               ),
                             ],
