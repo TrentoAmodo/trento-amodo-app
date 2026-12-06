@@ -6,13 +6,40 @@ import '../../components/primary_button.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 
-class RouteSearchScreen extends StatelessWidget {
+class RouteSearchScreen extends StatefulWidget {
   final bool showTiles;
 
-  const RouteSearchScreen({
-    super.key,
-    this.showTiles = true,
-  });
+  const RouteSearchScreen({super.key, this.showTiles = true});
+
+  @override
+  State<RouteSearchScreen> createState() => _RouteSearchScreenState();
+}
+
+class _RouteSearchScreenState extends State<RouteSearchScreen> {
+  final destinationController = TextEditingController();
+  final startingPointController = TextEditingController();
+
+  bool get isInputValid =>
+      destinationController.text.trim().isNotEmpty &&
+      startingPointController.text.trim().isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    destinationController.addListener(updateInput);
+    startingPointController.addListener(updateInput);
+  }
+
+  void updateInput() {
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    destinationController.dispose();
+    startingPointController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +51,7 @@ class RouteSearchScreen extends StatelessWidget {
           return Stack(
             fit: StackFit.expand,
             children: [
-              MapView(showTiles: showTiles),
+              MapView(showTiles: widget.showTiles),
 
               SafeArea(
                 child: Align(
@@ -78,21 +105,23 @@ class RouteSearchScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.lg),
-                              const InputField(
+                              InputField(
                                 hint: 'Destination',
                                 icon: Icons.location_on_outlined,
+                                controller: destinationController,
                               ),
                               const SizedBox(height: AppSpacing.md),
-                              const InputField(
+                              InputField(
                                 hint: 'Starting point',
                                 icon: Icons.my_location,
+                                controller: startingPointController,
                               ),
                               const SizedBox(height: AppSpacing.lg),
                               SizedBox(
                                 width: double.infinity,
                                 child: PrimaryButton(
                                   text: 'Choose route preferences',
-                                  onPressed: () {},
+                                  onPressed: isInputValid ? () {} : null,
                                 ),
                               ),
                             ],
