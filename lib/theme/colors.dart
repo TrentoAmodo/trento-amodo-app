@@ -12,4 +12,7 @@ class AppColors {
 
   static const Color border = Color(0xFF344239);
   static const Color error = Color(0xFFE57373);
+
+  static const Color backgroundGlow = Color(0xFF1B392B);
+  static const Color backgroundMid = Color(0xFF12241C);
 }
