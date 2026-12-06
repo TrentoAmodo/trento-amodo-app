@@ -14,7 +14,7 @@ void main() {
 
   testWidgets('Explore routes opens the route search screen',
     (WidgetTester tester) async {
-  await tester.pumpWidget(const TrentoAModo());
+  await tester.pumpWidget(const TrentoAModo(showTiles: false));
 
   await tester.tap(find.text('Explore routes'));
   await tester.pumpAndSettle();
