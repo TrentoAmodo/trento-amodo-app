@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trento_amodo/components/map_view.dart';
 import 'package:trento_amodo/screens/routes/route_search_screen.dart';
-
+import 'package:trento_amodo/components/primary_button.dart';
 void main() {
   testWidgets('Route search screen displays the map',
       (WidgetTester tester) async {
@@ -70,5 +70,128 @@ testWidgets('Search panel is at the top left on desktop',
 
   expect(title.dx, lessThan(640));
   expect(title.dy, lessThan(400));
+});
+testWidgets('Button is disabled when both fields are empty',
+    (WidgetTester tester) async {
+  await tester.pumpWidget(
+    const MaterialApp(
+      home: RouteSearchScreen(showTiles: false),
+    ),
+  );
+
+  final button = tester.widget<PrimaryButton>(
+    find.byType(PrimaryButton),
+  );
+
+  expect(button.onPressed, isNull);
+});
+
+testWidgets('Button is disabled when only one field is filled',
+    (WidgetTester tester) async {
+  await tester.pumpWidget(
+    const MaterialApp(
+      home: RouteSearchScreen(showTiles: false),
+    ),
+  );
+
+  await tester.enterText(
+    find.byType(TextField).first,
+    'Piazza Duomo',
+  );
+  await tester.pump();
+
+  final button = tester.widget<PrimaryButton>(
+    find.byType(PrimaryButton),
+  );
+
+  expect(button.onPressed, isNull);
+});
+
+testWidgets('Button is enabled when both fields are filled',
+    (WidgetTester tester) async {
+  await tester.pumpWidget(
+    const MaterialApp(
+      home: RouteSearchScreen(showTiles: false),
+    ),
+  );
+
+  await tester.enterText(
+    find.byType(TextField).first,
+    'Piazza Duomo',
+  );
+
+  await tester.enterText(
+    find.byType(TextField).last,
+    'Trento Station',
+  );
+
+  await tester.pump();
+
+  final button = tester.widget<PrimaryButton>(
+    find.byType(PrimaryButton),
+  );
+
+  expect(button.onPressed, isNotNull);
+});
+
+testWidgets('Button is disabled when a field contains only spaces',
+    (WidgetTester tester) async {
+  await tester.pumpWidget(
+    const MaterialApp(
+      home: RouteSearchScreen(showTiles: false),
+    ),
+  );
+
+  await tester.enterText(
+    find.byType(TextField).first,
+    '   ',
+  );
+
+  await tester.enterText(
+    find.byType(TextField).last,
+    'Trento Station',
+  );
+
+  await tester.pump();
+
+  final button = tester.widget<PrimaryButton>(
+    find.byType(PrimaryButton),
+  );
+
+  expect(button.onPressed, isNull);
+});
+
+testWidgets('Button is disabled again when a field is cleared',
+    (WidgetTester tester) async {
+  await tester.pumpWidget(
+    const MaterialApp(
+      home: RouteSearchScreen(showTiles: false),
+    ),
+  );
+
+  await tester.enterText(
+    find.byType(TextField).first,
+    'Piazza Duomo',
+  );
+
+  await tester.enterText(
+    find.byType(TextField).last,
+    'Trento Station',
+  );
+
+  await tester.pump();
+
+  await tester.enterText(
+    find.byType(TextField).first,
+    '',
+  );
+
+  await tester.pump();
+
+  final button = tester.widget<PrimaryButton>(
+    find.byType(PrimaryButton),
+  );
+
+  expect(button.onPressed, isNull);
 });
 }
