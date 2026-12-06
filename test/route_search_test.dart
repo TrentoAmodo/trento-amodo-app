@@ -14,4 +14,19 @@ void main() {
 
     expect(find.byType(MapView), findsOneWidget);
   });
+  testWidgets('Route search screen displays the search controls',
+    (WidgetTester tester) async {
+  await tester.pumpWidget(
+    const MaterialApp(
+      home: RouteSearchScreen(showTiles: false),
+    ),
+  );
+
+  expect(find.text('Where do you want to go?'), findsOneWidget);
+  expect(find.text('Plan a walk that fits your preferences'), findsOneWidget);
+  expect(find.text('Destination'), findsOneWidget);
+  expect(find.text('Starting point'), findsOneWidget);
+  expect(find.text('Choose route preferences'), findsOneWidget);
+  expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+});
 }
