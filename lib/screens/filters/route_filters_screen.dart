@@ -5,7 +5,7 @@ import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 
-class RouteFiltersScreen extends StatelessWidget {
+class RouteFiltersScreen extends StatefulWidget {
   final String destination;
   final String startingPoint;
 
@@ -14,6 +14,20 @@ class RouteFiltersScreen extends StatelessWidget {
     required this.destination,
     required this.startingPoint,
   });
+
+  @override
+  State<RouteFiltersScreen> createState() =>
+      _RouteFiltersScreenState();
+}
+
+class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
+  String selectedPriority = 'Balanced';
+
+  void selectPriority(String priority) {
+    setState(() {
+      selectedPriority = priority;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,21 +65,28 @@ class RouteFiltersScreen extends StatelessWidget {
                     style: AppTypography.caption,
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
                     children: [
-                      TextButton(
-                        onPressed: () {},
-                        child: const Text('Fastest'),
-                      ),
-                      TextButton(
-                        onPressed: () {},
-                        child: const Text('Balanced'),
-                      ),
-                      TextButton(
-                        onPressed: () {},
-                        child: const Text('Comfort'),
-                      ),
+                      for (final priority in [
+                        'Fastest',
+                        'Balanced',
+                        'Comfort',
+                      ])
+                        ChoiceChip(
+                          label: Text(priority),
+                          selected: selectedPriority == priority,
+                          onSelected: (_) => selectPriority(priority),
+                          selectedColor: AppColors.primary,
+                          backgroundColor: AppColors.surface,
+                          showCheckmark: false,
+                          labelStyle: TextStyle(
+                            color: selectedPriority == priority
+                                ? AppColors.background
+                                : AppColors.textPrimary,
+                          ),
+                        ),
                     ],
                   ),
                   const Spacer(),
