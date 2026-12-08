@@ -21,7 +21,8 @@ void main() {
     expect(find.text('Reset'), findsOneWidget);
     expect(find.text('Compare routes'), findsOneWidget);
   });
-    testWidgets('Balanced is selected by default',
+
+  testWidgets('Balanced is selected by default',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -63,5 +64,85 @@ void main() {
 
     expect(comfort.selected, isTrue);
     expect(balanced.selected, isFalse);
+  });
+
+  testWidgets('Route preferences are displayed',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RouteFiltersScreen(
+          destination: 'Piazza Duomo',
+          startingPoint: 'Trento Station',
+        ),
+      ),
+    );
+
+    expect(find.text('Brighter'), findsOneWidget);
+    expect(find.text('Quieter'), findsOneWidget);
+    expect(find.text('More shade'), findsOneWidget);
+    expect(find.text('Safer'), findsOneWidget);
+    expect(find.text('Avoid steep slopes'), findsOneWidget);
+    expect(find.text('Step-free routes'), findsOneWidget);
+  });
+
+  testWidgets('User can select multiple preferences',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RouteFiltersScreen(
+          destination: 'Piazza Duomo',
+          startingPoint: 'Trento Station',
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Brighter'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Quieter'));
+    await tester.pumpAndSettle();
+
+    final brighter = tester.widget<FilterChip>(
+      find.widgetWithText(FilterChip, 'Brighter'),
+    );
+
+    final quieter = tester.widget<FilterChip>(
+      find.widgetWithText(FilterChip, 'Quieter'),
+    );
+
+    expect(brighter.selected, isTrue);
+    expect(quieter.selected, isTrue);
+  });
+
+  testWidgets('User can deselect a preference independently',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RouteFiltersScreen(
+          destination: 'Piazza Duomo',
+          startingPoint: 'Trento Station',
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Brighter'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Quieter'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Brighter'));
+    await tester.pumpAndSettle();
+
+    final brighter = tester.widget<FilterChip>(
+      find.widgetWithText(FilterChip, 'Brighter'),
+    );
+
+    final quieter = tester.widget<FilterChip>(
+      find.widgetWithText(FilterChip, 'Quieter'),
+    );
+
+    expect(brighter.selected, isFalse);
+    expect(quieter.selected, isTrue);
   });
 }
