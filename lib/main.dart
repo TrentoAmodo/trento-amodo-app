@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'theme/theme.dart';
 import 'screens/onboarding/welcome_screen.dart';
 
@@ -7,7 +8,9 @@ void main() {
 }
 
 class TrentoAModo extends StatelessWidget {
-  const TrentoAModo({super.key});
+  final bool showTiles;
+
+  const TrentoAModo({super.key, this.showTiles = true});
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +18,7 @@ class TrentoAModo extends StatelessWidget {
       title: 'TrentoAModo',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
-      home: const WelcomeScreen(),
+      home: WelcomeScreen(showTiles: showTiles),
     );
   }
 }

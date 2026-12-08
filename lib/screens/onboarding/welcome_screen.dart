@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../components/primary_button.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
-import '../home/home_screen.dart';
+import '../routes/route_search_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
+  final bool showTiles;
+
+  const WelcomeScreen({super.key, this.showTiles = true});
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +63,8 @@ class WelcomeScreen extends StatelessWidget {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const HomeScreen(),
+                              builder: (context) =>
+                                  RouteSearchScreen(showTiles: showTiles),
                             ),
                           );
                         },

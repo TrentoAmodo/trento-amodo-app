@@ -93,13 +93,19 @@ class _MapViewState extends State<MapView> {
         if (widget.polylines.isNotEmpty)
           PolylineLayer(polylines: widget.polylines),
         if (widget.markers.isNotEmpty) MarkerLayer(markers: widget.markers),
-        SimpleAttributionWidget(
-          backgroundColor: const Color(0xFF101914),
-          source: Text(
-            style != null
-                ? '© MapTiler | © OpenStreetMap contributors'
-                : '© OpenStreetMap contributors',
-            style: const TextStyle(color: Color(0xFFDFE7E1), fontSize: 10),
+        Align(
+          alignment: Alignment.bottomRight,
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 280),
+            padding: const EdgeInsets.all(4),
+            color: const Color(0xFF101914),
+            child: Text(
+              style != null
+                  ? '© MapTiler | © OpenStreetMap contributors'
+                  : '© OpenStreetMap contributors',
+              textAlign: TextAlign.right,
+              style: const TextStyle(color: Color(0xFFDFE7E1), fontSize: 10),
+            ),
           ),
         ),
       ],
