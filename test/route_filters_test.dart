@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trento_amodo/screens/filters/route_filters_screen.dart';
+import 'package:trento_amodo/screens/routes/route_search_screen.dart';
 
 void main() {
   testWidgets('Route filters screen displays the main controls',
@@ -181,5 +182,37 @@ void main() {
     for (final preference in preferences) {
       expect(preference.selected, isFalse);
     }
+  });
+    testWidgets('Closing route filters preserves route search input',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RouteSearchScreen(showTiles: false),
+      ),
+    );
+
+    await tester.enterText(
+      find.byType(TextField).at(0),
+      'Piazza Duomo',
+    );
+
+    await tester.enterText(
+      find.byType(TextField).at(1),
+      'Trento Station',
+    );
+
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Choose route preferences'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RouteFiltersScreen), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RouteSearchScreen), findsOneWidget);
+    expect(find.text('Piazza Duomo'), findsOneWidget);
+    expect(find.text('Trento Station'), findsOneWidget);
   });
 }
