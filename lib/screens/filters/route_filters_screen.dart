@@ -16,16 +16,36 @@ class RouteFiltersScreen extends StatefulWidget {
   });
 
   @override
-  State<RouteFiltersScreen> createState() =>
-      _RouteFiltersScreenState();
+  State<RouteFiltersScreen> createState() => _RouteFiltersScreenState();
 }
 
 class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
   String selectedPriority = 'Balanced';
 
+  final Set<String> selectedPreferences = {};
+
+  final Map<String, String> preferences = {
+    'Brighter': 'Brighter',
+    'Quieter': 'Quieter',
+    'More shade': 'Shadier',
+    'Safer': 'Safer',
+    'Avoid steep slopes': 'Flatter',
+    'Step-free routes': 'StepFree',
+  };
+
   void selectPriority(String priority) {
     setState(() {
       selectedPriority = priority;
+    });
+  }
+
+  void togglePreference(String preference) {
+    setState(() {
+      if (selectedPreferences.contains(preference)) {
+        selectedPreferences.remove(preference);
+      } else {
+        selectedPreferences.add(preference);
+      }
     });
   }
 
@@ -53,43 +73,86 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
                         'Route filters',
                         style: AppTypography.subheading,
                       ),
-                      TextButton(
-                        onPressed: () {},
-                        child: const Text('Reset'),
-                      ),
+                      TextButton(onPressed: () {}, child: const Text('Reset')),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  const Text(
-                    'ROUTE PRIORITY',
-                    style: AppTypography.caption,
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'ROUTE PRIORITY',
+                            style: AppTypography.caption,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
+                            children: [
+                              for (final priority in [
+                                'Fastest',
+                                'Balanced',
+                                'Comfort',
+                              ])
+                                ChoiceChip(
+                                  label: Text(priority),
+                                  selected: selectedPriority == priority,
+                                  onSelected: (_) => selectPriority(priority),
+                                  selectedColor: AppColors.primary,
+                                  backgroundColor: AppColors.surface,
+                                  showCheckmark: false,
+                                  labelStyle: TextStyle(
+                                    color: selectedPriority == priority
+                                        ? AppColors.background
+                                        : AppColors.textPrimary,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+                          const Text(
+                            'ROUTE PREFERENCES',
+                            style: AppTypography.caption,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          const Text(
+                            'Select the preferences that matter to you.',
+                            style: AppTypography.caption,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
+                            children: [
+                              for (final preference in preferences.entries)
+                                FilterChip(
+                                  label: Text(preference.key),
+                                  selected: selectedPreferences.contains(
+                                    preference.value,
+                                  ),
+                                  onSelected: (_) =>
+                                      togglePreference(preference.value),
+                                  selectedColor: AppColors.primary,
+                                  backgroundColor: AppColors.surface,
+                                  checkmarkColor: AppColors.background,
+                                  labelStyle: TextStyle(
+                                    color:
+                                        selectedPreferences.contains(
+                                          preference.value,
+                                        )
+                                        ? AppColors.background
+                                        : AppColors.textPrimary,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
-                    children: [
-                      for (final priority in [
-                        'Fastest',
-                        'Balanced',
-                        'Comfort',
-                      ])
-                        ChoiceChip(
-                          label: Text(priority),
-                          selected: selectedPriority == priority,
-                          onSelected: (_) => selectPriority(priority),
-                          selectedColor: AppColors.primary,
-                          backgroundColor: AppColors.surface,
-                          showCheckmark: false,
-                          labelStyle: TextStyle(
-                            color: selectedPriority == priority
-                                ? AppColors.background
-                                : AppColors.textPrimary,
-                          ),
-                        ),
-                    ],
-                  ),
-                  const Spacer(),
                   SizedBox(
                     width: double.infinity,
                     child: PrimaryButton(
