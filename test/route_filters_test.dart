@@ -145,4 +145,41 @@ void main() {
     expect(brighter.selected, isFalse);
     expect(quieter.selected, isTrue);
   });
+    testWidgets('Reset restores default route filters',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RouteFiltersScreen(
+          destination: 'Piazza Duomo',
+          startingPoint: 'Trento Station',
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Comfort'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Brighter'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Quieter'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+
+    final balanced = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Balanced'),
+    );
+
+    expect(balanced.selected, isTrue);
+
+    final preferences = tester.widgetList<FilterChip>(
+      find.byType(FilterChip),
+    );
+
+    for (final preference in preferences) {
+      expect(preference.selected, isFalse);
+    }
+  });
 }
