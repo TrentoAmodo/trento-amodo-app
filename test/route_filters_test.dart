@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trento_amodo/screens/filters/route_filters_screen.dart';
 import 'package:trento_amodo/screens/routes/route_search_screen.dart';
+import 'package:trento_amodo/screens/routes/route_comparison_screen.dart';
 
 void main() {
   testWidgets('Route filters screen displays the main controls',
@@ -214,5 +215,64 @@ void main() {
     expect(find.byType(RouteSearchScreen), findsOneWidget);
     expect(find.text('Piazza Duomo'), findsOneWidget);
     expect(find.text('Trento Station'), findsOneWidget);
+  });
+    testWidgets('Compare routes passes selected route configuration',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RouteFiltersScreen(
+          destination: 'Piazza Duomo',
+          startingPoint: 'Trento Station',
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Comfort'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Brighter'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('More shade'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Compare routes'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RouteComparisonScreen), findsOneWidget);
+
+    final screen = tester.widget<RouteComparisonScreen>(
+      find.byType(RouteComparisonScreen),
+    );
+
+    expect(screen.configuration.startingPoint, 'Trento Station');
+    expect(screen.configuration.destination, 'Piazza Duomo');
+    expect(screen.configuration.priority, 'Comfort');
+    expect(
+      screen.configuration.preferences,
+      unorderedEquals(['Brighter', 'Shadier']),
+    );
+  });
+
+  testWidgets('Compare routes supports default filters',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RouteFiltersScreen(
+          destination: 'Piazza Duomo',
+          startingPoint: 'Trento Station',
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Compare routes'));
+    await tester.pumpAndSettle();
+
+    final screen = tester.widget<RouteComparisonScreen>(
+      find.byType(RouteComparisonScreen),
+    );
+
+    expect(screen.configuration.priority, 'Balanced');
+    expect(screen.configuration.preferences, isEmpty);
   });
 }
