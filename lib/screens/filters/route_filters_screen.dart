@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../components/primary_button.dart';
+import '../../models/route_configuration.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../routes/route_comparison_screen.dart';
 
 class RouteFiltersScreen extends StatefulWidget {
   final String destination;
@@ -54,6 +56,23 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
         selectedPreferences.add(preference);
       }
     });
+  }
+
+  void compareRoutes() {
+    final configuration = RouteConfiguration(
+      startingPoint: widget.startingPoint,
+      destination: widget.destination,
+      priority: selectedPriority,
+      preferences: selectedPreferences.toList(),
+    );
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            RouteComparisonScreen(configuration: configuration),
+      ),
+    );
   }
 
   @override
@@ -167,7 +186,7 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
                     width: double.infinity,
                     child: PrimaryButton(
                       text: 'Compare routes',
-                      onPressed: null,
+                      onPressed: compareRoutes,
                     ),
                   ),
                 ],
