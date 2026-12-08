@@ -39,6 +39,13 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
     });
   }
 
+  void resetFilters() {
+    setState(() {
+      selectedPriority = 'Balanced';
+      selectedPreferences.clear();
+    });
+  }
+
   void togglePreference(String preference) {
     setState(() {
       if (selectedPreferences.contains(preference)) {
@@ -73,7 +80,10 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
                         'Route filters',
                         style: AppTypography.subheading,
                       ),
-                      TextButton(onPressed: () {}, child: const Text('Reset')),
+                      TextButton(
+                        onPressed: resetFilters,
+                        child: const Text('Reset'),
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xl),
