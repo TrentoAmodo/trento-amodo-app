@@ -79,27 +79,36 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = MediaQuery.sizeOf(context).width >= 768;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
+            constraints: BoxConstraints(maxWidth: isDesktop ? 800 : 480),
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: EdgeInsets.all(
+                isDesktop ? AppSpacing.lg : AppSpacing.md,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       IconButton(
+                        style: IconButton.styleFrom(
+                          backgroundColor: AppColors.surface,
+                        ),
                         icon: const Icon(Icons.close),
                         onPressed: () => Navigator.pop(context),
                       ),
-                      const Text(
-                        'Route filters',
-                        style: AppTypography.subheading,
+                      const Expanded(
+                        child: Text(
+                          'Route filters',
+                          style: AppTypography.subheading,
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                       TextButton(
                         onPressed: resetFilters,
@@ -133,7 +142,17 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
                                           : AppSpacing.sm,
                                     ),
                                     child: ChoiceChip(
-                                      label: Center(child: Text(priority)),
+                                      label: Center(
+                                        child: Text(
+                                          priority,
+                                          style: const TextStyle(fontSize: 13),
+                                        ),
+                                      ),
+                                      labelPadding: EdgeInsets.zero,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.xs,
+                                        vertical: AppSpacing.sm,
+                                      ),
                                       selected: selectedPriority == priority,
                                       onSelected: (_) =>
                                           selectPriority(priority),
@@ -180,55 +199,101 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
                             style: AppTypography.caption,
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          PreferenceCard(
-                            title: 'Brighter',
-                            description:
-                                'Prefer streets with mapped street lights',
-                            icon: Icons.lightbulb_outline,
-                            selected: selectedPreferences.contains('Brighter'),
-                            onChanged: (_) => togglePreference('Brighter'),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          PreferenceCard(
-                            title: 'Quieter',
-                            description:
-                                'Prefer routes with less traffic noise',
-                            icon: Icons.volume_off_outlined,
-                            selected: selectedPreferences.contains('Quieter'),
-                            onChanged: (_) => togglePreference('Quieter'),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          PreferenceCard(
-                            title: 'More shade',
-                            description: 'Prefer shaded and tree-lined routes',
-                            icon: Icons.park_outlined,
-                            selected: selectedPreferences.contains('Shadier'),
-                            onChanged: (_) => togglePreference('Shadier'),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          PreferenceCard(
-                            title: 'Safer',
-                            description:
-                                'Prefer routes with lower recorded risk',
-                            icon: Icons.shield_outlined,
-                            selected: selectedPreferences.contains('Safer'),
-                            onChanged: (_) => togglePreference('Safer'),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          PreferenceCard(
-                            title: 'Avoid steep slopes',
-                            description: 'Prefer flatter walking routes',
-                            icon: Icons.terrain,
-                            selected: selectedPreferences.contains('Flatter'),
-                            onChanged: (_) => togglePreference('Flatter'),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          PreferenceCard(
-                            title: 'Step-free routes',
-                            description: 'Avoid mapped steps',
-                            icon: Icons.accessible,
-                            selected: selectedPreferences.contains('StepFree'),
-                            onChanged: (_) => togglePreference('StepFree'),
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final useTwoColumns = constraints.maxWidth >= 700;
+
+                              final cardWidth = useTwoColumns
+                                  ? (constraints.maxWidth - AppSpacing.sm) / 2
+                                  : constraints.maxWidth;
+
+                              return Wrap(
+                                spacing: AppSpacing.sm,
+                                runSpacing: AppSpacing.sm,
+                                children: [
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: PreferenceCard(
+                                      title: 'Brighter',
+                                      description: 'Prefer streets with mapped street lights',
+                                      icon: Icons.lightbulb_outline,
+                                      selected: selectedPreferences.contains(
+                                        'Brighter',
+                                      ),
+                                      onChanged: (_) =>
+                                          togglePreference('Brighter'),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: PreferenceCard(
+                                      title: 'Quieter',
+                                      description: 'Prefer routes with less traffic noise',
+                                      icon: Icons.volume_off_outlined,
+                                      selected: selectedPreferences.contains(
+                                        'Quieter',
+                                      ),
+                                      onChanged: (_) =>
+                                          togglePreference('Quieter'),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: PreferenceCard(
+                                      title: 'More shade',
+                                      description:
+                                          'Prefer shaded and tree-lined routes',
+                                      icon: Icons.park_outlined,
+                                      selected: selectedPreferences.contains(
+                                        'Shadier',
+                                      ),
+                                      onChanged: (_) =>
+                                          togglePreference('Shadier'),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: PreferenceCard(
+                                      title: 'Safer',
+                                      description: 'Prefer routes with lower recorded risk',
+                                      icon: Icons.shield_outlined,
+                                      selected: selectedPreferences.contains(
+                                        'Safer',
+                                      ),
+                                      onChanged: (_) =>
+                                          togglePreference('Safer'),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: PreferenceCard(
+                                      title: 'Avoid steep slopes',
+                                      description:
+                                          'Prefer flatter walking routes',
+                                      icon: Icons.terrain,
+                                      selected: selectedPreferences.contains(
+                                        'Flatter',
+                                      ),
+                                      onChanged: (_) =>
+                                          togglePreference('Flatter'),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: PreferenceCard(
+                                      title: 'Step-free routes',
+                                      description: 'Avoid mapped steps',
+                                      icon: Icons.accessible,
+                                      selected: selectedPreferences.contains(
+                                        'StepFree',
+                                      ),
+                                      onChanged: (_) =>
+                                          togglePreference('StepFree'),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
                           ),
                         ],
                       ),
@@ -239,6 +304,7 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
                     width: double.infinity,
                     child: PrimaryButton(
                       text: 'Compare routes',
+                      icon: Icons.arrow_forward,
                       onPressed: compareRoutes,
                     ),
                   ),
