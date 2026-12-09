@@ -5,8 +5,9 @@ import 'package:trento_amodo/screens/routes/route_search_screen.dart';
 import 'package:trento_amodo/screens/routes/route_comparison_screen.dart';
 
 void main() {
-  testWidgets('Route filters screen displays the main controls',
-      (WidgetTester tester) async {
+  testWidgets('Route filters screen displays the main controls', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: RouteFiltersScreen(
@@ -24,8 +25,7 @@ void main() {
     expect(find.text('Compare routes'), findsOneWidget);
   });
 
-  testWidgets('Balanced is selected by default',
-      (WidgetTester tester) async {
+  testWidgets('Balanced is selected by default', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: RouteFiltersScreen(
@@ -42,8 +42,7 @@ void main() {
     expect(balanced.selected, isTrue);
   });
 
-  testWidgets('User can change route priority',
-      (WidgetTester tester) async {
+  testWidgets('User can change route priority', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: RouteFiltersScreen(
@@ -68,8 +67,7 @@ void main() {
     expect(balanced.selected, isFalse);
   });
 
-  testWidgets('Route preferences are displayed',
-      (WidgetTester tester) async {
+  testWidgets('Route preferences are displayed', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: RouteFiltersScreen(
@@ -87,8 +85,9 @@ void main() {
     expect(find.text('Step-free routes'), findsOneWidget);
   });
 
-  testWidgets('User can select multiple preferences',
-      (WidgetTester tester) async {
+  testWidgets('User can select multiple preferences', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: RouteFiltersScreen(
@@ -104,20 +103,21 @@ void main() {
     await tester.tap(find.text('Quieter'));
     await tester.pumpAndSettle();
 
-    final brighter = tester.widget<FilterChip>(
-      find.widgetWithText(FilterChip, 'Brighter'),
+    final brighter = tester.widget<SwitchListTile>(
+      find.widgetWithText(SwitchListTile, 'Brighter'),
     );
 
-    final quieter = tester.widget<FilterChip>(
-      find.widgetWithText(FilterChip, 'Quieter'),
+    final quieter = tester.widget<SwitchListTile>(
+      find.widgetWithText(SwitchListTile, 'Quieter'),
     );
 
-    expect(brighter.selected, isTrue);
-    expect(quieter.selected, isTrue);
+    expect(brighter.value, isTrue);
+    expect(quieter.value, isTrue);
   });
 
-  testWidgets('User can deselect a preference independently',
-      (WidgetTester tester) async {
+  testWidgets('User can deselect a preference independently', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: RouteFiltersScreen(
@@ -136,19 +136,20 @@ void main() {
     await tester.tap(find.text('Brighter'));
     await tester.pumpAndSettle();
 
-    final brighter = tester.widget<FilterChip>(
-      find.widgetWithText(FilterChip, 'Brighter'),
+    final brighter = tester.widget<SwitchListTile>(
+      find.widgetWithText(SwitchListTile, 'Brighter'),
     );
 
-    final quieter = tester.widget<FilterChip>(
-      find.widgetWithText(FilterChip, 'Quieter'),
+    final quieter = tester.widget<SwitchListTile>(
+      find.widgetWithText(SwitchListTile, 'Quieter'),
     );
 
-    expect(brighter.selected, isFalse);
-    expect(quieter.selected, isTrue);
+    expect(brighter.value, isFalse);
+    expect(quieter.value, isTrue);
   });
-    testWidgets('Reset restores default route filters',
-      (WidgetTester tester) async {
+  testWidgets('Reset restores default route filters', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: RouteFiltersScreen(
@@ -176,31 +177,25 @@ void main() {
 
     expect(balanced.selected, isTrue);
 
-    final preferences = tester.widgetList<FilterChip>(
-      find.byType(FilterChip),
+    expect(find.byType(SwitchListTile), findsNWidgets(6));
+    final preferences = tester.widgetList<SwitchListTile>(
+      find.byType(SwitchListTile),
     );
 
     for (final preference in preferences) {
-      expect(preference.selected, isFalse);
+      expect(preference.value, isFalse);
     }
   });
-    testWidgets('Closing route filters preserves route search input',
-      (WidgetTester tester) async {
+  testWidgets('Closing route filters preserves route search input', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: RouteSearchScreen(showTiles: false),
-      ),
+      const MaterialApp(home: RouteSearchScreen(showTiles: false)),
     );
 
-    await tester.enterText(
-      find.byType(TextField).at(0),
-      'Piazza Duomo',
-    );
+    await tester.enterText(find.byType(TextField).at(0), 'Piazza Duomo');
 
-    await tester.enterText(
-      find.byType(TextField).at(1),
-      'Trento Station',
-    );
+    await tester.enterText(find.byType(TextField).at(1), 'Trento Station');
 
     await tester.pumpAndSettle();
 
@@ -216,8 +211,9 @@ void main() {
     expect(find.text('Piazza Duomo'), findsOneWidget);
     expect(find.text('Trento Station'), findsOneWidget);
   });
-    testWidgets('Compare routes passes selected route configuration',
-      (WidgetTester tester) async {
+  testWidgets('Compare routes passes selected route configuration', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: RouteFiltersScreen(
@@ -254,8 +250,9 @@ void main() {
     );
   });
 
-  testWidgets('Compare routes supports default filters',
-      (WidgetTester tester) async {
+  testWidgets('Compare routes supports default filters', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: RouteFiltersScreen(
@@ -274,5 +271,34 @@ void main() {
 
     expect(screen.configuration.priority, 'Balanced');
     expect(screen.configuration.preferences, isEmpty);
+  });
+  testWidgets('Route preferences have switches and descriptions', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RouteFiltersScreen(
+          destination: 'Piazza Duomo',
+          startingPoint: 'Trento Station',
+        ),
+      ),
+    );
+
+    expect(find.byType(SwitchListTile), findsNWidgets(6));
+
+    expect(
+      find.text('Prefer streets with mapped street lights'),
+      findsOneWidget,
+    );
+
+    expect(find.text('Prefer routes with less traffic noise'), findsOneWidget);
+
+    final preferences = tester.widgetList<SwitchListTile>(
+      find.byType(SwitchListTile),
+    );
+
+    for (final preference in preferences) {
+      expect(preference.value, isFalse);
+    }
   });
 }
