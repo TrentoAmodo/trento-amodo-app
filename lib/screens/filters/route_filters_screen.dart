@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../components/preference_card.dart';
 import '../../components/primary_button.dart';
 import '../../models/route_configuration.dart';
 import '../../theme/colors.dart';
@@ -25,15 +26,6 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
   String selectedPriority = 'Balanced';
 
   final Set<String> selectedPreferences = {};
-
-  final Map<String, String> preferences = {
-    'Brighter': 'Brighter',
-    'Quieter': 'Quieter',
-    'More shade': 'Shadier',
-    'Safer': 'Safer',
-    'Avoid steep slopes': 'Flatter',
-    'Step-free routes': 'StepFree',
-  };
 
   void selectPriority(String priority) {
     setState(() {
@@ -151,31 +143,55 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
                             style: AppTypography.caption,
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.sm,
-                            children: [
-                              for (final preference in preferences.entries)
-                                FilterChip(
-                                  label: Text(preference.key),
-                                  selected: selectedPreferences.contains(
-                                    preference.value,
-                                  ),
-                                  onSelected: (_) =>
-                                      togglePreference(preference.value),
-                                  selectedColor: AppColors.primary,
-                                  backgroundColor: AppColors.surface,
-                                  checkmarkColor: AppColors.background,
-                                  labelStyle: TextStyle(
-                                    color:
-                                        selectedPreferences.contains(
-                                          preference.value,
-                                        )
-                                        ? AppColors.background
-                                        : AppColors.textPrimary,
-                                  ),
-                                ),
-                            ],
+                          PreferenceCard(
+                            title: 'Brighter',
+                            description:
+                                'Prefer streets with mapped street lights',
+                            icon: Icons.lightbulb_outline,
+                            selected: selectedPreferences.contains('Brighter'),
+                            onChanged: (_) => togglePreference('Brighter'),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          PreferenceCard(
+                            title: 'Quieter',
+                            description:
+                                'Prefer routes with less traffic noise',
+                            icon: Icons.volume_off_outlined,
+                            selected: selectedPreferences.contains('Quieter'),
+                            onChanged: (_) => togglePreference('Quieter'),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          PreferenceCard(
+                            title: 'More shade',
+                            description: 'Prefer shaded and tree-lined routes',
+                            icon: Icons.park_outlined,
+                            selected: selectedPreferences.contains('Shadier'),
+                            onChanged: (_) => togglePreference('Shadier'),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          PreferenceCard(
+                            title: 'Safer',
+                            description:
+                                'Prefer routes with lower recorded risk',
+                            icon: Icons.shield_outlined,
+                            selected: selectedPreferences.contains('Safer'),
+                            onChanged: (_) => togglePreference('Safer'),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          PreferenceCard(
+                            title: 'Avoid steep slopes',
+                            description: 'Prefer flatter walking routes',
+                            icon: Icons.terrain,
+                            selected: selectedPreferences.contains('Flatter'),
+                            onChanged: (_) => togglePreference('Flatter'),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          PreferenceCard(
+                            title: 'Step-free routes',
+                            description: 'Avoid mapped steps',
+                            icon: Icons.accessible,
+                            selected: selectedPreferences.contains('StepFree'),
+                            onChanged: (_) => togglePreference('StepFree'),
                           ),
                         ],
                       ),

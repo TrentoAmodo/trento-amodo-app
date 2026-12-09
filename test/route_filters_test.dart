@@ -229,6 +229,9 @@ void main() {
     await tester.tap(find.text('Brighter'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('More shade'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('More shade'));
     await tester.pumpAndSettle();
 
