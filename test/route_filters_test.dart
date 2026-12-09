@@ -304,4 +304,46 @@ void main() {
       expect(preference.value, isFalse);
     }
   });
+  testWidgets('Balanced priority shows its description', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RouteFiltersScreen(
+          destination: 'Piazza Duomo',
+          startingPoint: 'Trento Station',
+        ),
+      ),
+    );
+
+    expect(
+      find.text('Balances walking time and your selected preferences.'),
+      findsOneWidget,
+    );
+  });
+  testWidgets('Priority description updates when selection changes', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RouteFiltersScreen(
+          destination: 'Piazza Duomo',
+          startingPoint: 'Trento Station',
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Fastest'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Prioritizes a shorter walking time.'), findsOneWidget);
+
+    await tester.tap(find.text('Comfort'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Gives more weight to your selected preferences.'),
+      findsOneWidget,
+    );
+  });
 }
