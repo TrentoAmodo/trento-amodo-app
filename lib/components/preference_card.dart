@@ -34,8 +34,9 @@ class PreferenceCard extends StatelessWidget {
       child: SwitchListTile(
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          vertical: 0,
         ),
+        dense: true,
         secondary: Icon(icon, color: AppColors.primary, size: 24),
         title: Text(
           title,

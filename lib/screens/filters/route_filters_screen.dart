@@ -26,6 +26,16 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
   String selectedPriority = 'Balanced';
 
   final Set<String> selectedPreferences = {};
+  String get priorityDescription {
+    switch (selectedPriority) {
+      case 'Fastest':
+        return 'Prioritizes a shorter walking time.';
+      case 'Comfort':
+        return 'Gives more weight to your selected preferences.';
+      default:
+        return 'Balances walking time and your selected preferences.';
+    }
+  }
 
   void selectPriority(String priority) {
     setState(() {
@@ -97,7 +107,7 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.md),
                   Expanded(
                     child: SingleChildScrollView(
                       child: Column(
@@ -108,31 +118,58 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
                             style: AppTypography.caption,
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.sm,
+                          Row(
                             children: [
                               for (final priority in [
                                 'Fastest',
                                 'Balanced',
                                 'Comfort',
                               ])
-                                ChoiceChip(
-                                  label: Text(priority),
-                                  selected: selectedPriority == priority,
-                                  onSelected: (_) => selectPriority(priority),
-                                  selectedColor: AppColors.primary,
-                                  backgroundColor: AppColors.surface,
-                                  showCheckmark: false,
-                                  labelStyle: TextStyle(
-                                    color: selectedPriority == priority
-                                        ? AppColors.background
-                                        : AppColors.textPrimary,
+                                Expanded(
+                                  child: Padding(
+                                    padding: EdgeInsets.only(
+                                      right: priority == 'Comfort'
+                                          ? 0
+                                          : AppSpacing.sm,
+                                    ),
+                                    child: ChoiceChip(
+                                      label: Center(child: Text(priority)),
+                                      selected: selectedPriority == priority,
+                                      onSelected: (_) =>
+                                          selectPriority(priority),
+                                      selectedColor: AppColors.backgroundGlow,
+                                      backgroundColor: AppColors.surface,
+                                      showCheckmark: false,
+                                      side: BorderSide(
+                                        color: selectedPriority == priority
+                                            ? AppColors.textSecondary
+                                            : AppColors.border,
+                                      ),
+                                      labelStyle: const TextStyle(
+                                        color: AppColors.textPrimary,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
                                   ),
                                 ),
                             ],
                           ),
-                          const SizedBox(height: AppSpacing.xl),
+                          const SizedBox(height: AppSpacing.sm),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              priorityDescription,
+                              style: AppTypography.caption,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
                           const Text(
                             'ROUTE PREFERENCES',
                             style: AppTypography.caption,
