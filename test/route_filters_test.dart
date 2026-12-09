@@ -346,4 +346,59 @@ void main() {
       findsOneWidget,
     );
   });
+  testWidgets('Desktop displays preferences in two columns', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 900));
+
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RouteFiltersScreen(
+          destination: 'Piazza Duomo',
+          startingPoint: 'Trento Station',
+        ),
+      ),
+    );
+
+    final brighter = tester.getTopLeft(
+      find.widgetWithText(SwitchListTile, 'Brighter'),
+    );
+
+    final quieter = tester.getTopLeft(
+      find.widgetWithText(SwitchListTile, 'Quieter'),
+    );
+
+    expect(brighter.dy, equals(quieter.dy));
+    expect(quieter.dx, greaterThan(brighter.dx));
+  });
+  testWidgets('Mobile displays preferences in one column', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RouteFiltersScreen(
+          destination: 'Piazza Duomo',
+          startingPoint: 'Trento Station',
+        ),
+      ),
+    );
+
+    final brighter = tester.getTopLeft(
+      find.widgetWithText(SwitchListTile, 'Brighter'),
+    );
+
+    final quieter = tester.getTopLeft(
+      find.widgetWithText(SwitchListTile, 'Quieter'),
+    );
+
+    expect(brighter.dx, equals(quieter.dx));
+    expect(quieter.dy, greaterThan(brighter.dy));
+    expect(tester.takeException(), isNull);
+  });
 }
