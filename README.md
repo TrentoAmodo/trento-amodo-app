@@ -101,3 +101,22 @@ To test a feature that has not been merged yet, switch to its corresponding feat
 
 The frontend is currently under development.
 
+
+
+## Address autocomplete and current location
+
+The Flutter frontend uses the backend geocoding endpoints directly:
+
+- `GET /addresses/search?q=<text>&limit=5` powers the address suggestions. Suggestions are requested after 3 characters with a 300 ms debounce.
+- A route endpoint is enabled only after both origin and destination have been selected from the returned suggestions. Their WGS84 coordinates are retained in `RouteConfiguration`.
+- The location icon in the starting-point field requests the device position through `geolocator`, then calls `GET /addresses/reverse?lat=<lat>&lon=<lon>` to show a readable address. If reverse geocoding has no match, the coordinates are still retained under the label “Posizione attuale”.
+
+Configure the API URL at build/run time:
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://localhost:5121
+```
+
+For Android Emulator use `http://10.0.2.2:5121`; for a physical device use the development machine's LAN IP and make sure the API listens on an address reachable from the device. Flutter Web geolocation requires HTTPS (or localhost), and the API must allow the frontend origin through CORS.
+
+The client accepts search results as a JSON array or as an object containing `candidates`, `results`, `items`, `addresses`, or `matches`. Each candidate must expose `label` and WGS84 coordinates (`latitude`/`longitude` or `lat`/`lon`). Reverse lookup reads `label`/`displayName`, or composes a label from the street, house number and postal code fields.
