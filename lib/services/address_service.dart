@@ -29,21 +29,21 @@ class AddressService {
     final response = await _client.get(uri).timeout(const Duration(seconds: 8));
     if (response.statusCode != 200) {
       throw AddressApiException(
-        'Ricerca indirizzi non disponibile (${response.statusCode}).',
+        'Address search is unavailable (${response.statusCode}).',
       );
     }
 
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! List) {
       throw const FormatException(
-        'La risposta /Addresses/search deve essere un array JSON.',
+        'The /Addresses/search response must be a JSON array.',
       );
     }
 
     return decoded
         .map((item) {
           if (item is! Map<String, dynamic>) {
-            throw const FormatException('Elemento indirizzo non valido.');
+            throw const FormatException('Invalid address item.');
           }
           return AddressCandidate.fromJson(item);
         })
@@ -72,19 +72,20 @@ class AddressService {
     if (response.statusCode == 404) return null;
     if (response.statusCode == 422) {
       throw const AddressApiException(
-        'La posizione rilevata è fuori dal territorio di Trento.',
+        'Your current location is outside the Trento area.',
+        isOutsideServiceArea: true,
       );
     }
     if (response.statusCode != 200) {
       throw AddressApiException(
-        'Indirizzo della posizione non disponibile (${response.statusCode}).',
+        'Could not look up your address (${response.statusCode}).',
       );
     }
 
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
       throw const FormatException(
-        'La risposta /Addresses/reverse deve essere un oggetto JSON.',
+        'The /Addresses/reverse response must be a JSON object.',
       );
     }
 
@@ -100,7 +101,11 @@ class AddressService {
 
 class AddressApiException implements Exception {
   final String message;
-  const AddressApiException(this.message);
+
+  /// True when the coordinates are valid but outside the supported area.
+  final bool isOutsideServiceArea;
+
+  const AddressApiException(this.message, {this.isOutsideServiceArea = false});
 
   @override
   String toString() => message;

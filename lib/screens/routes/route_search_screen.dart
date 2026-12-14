@@ -1,13 +1,16 @@
+import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../components/address_autocomplete_field.dart';
 import '../../components/map_view.dart';
+import '../../components/app_snack_bar.dart';
 import '../../components/primary_button.dart';
 import '../../models/address_candidate.dart';
 import '../../services/address_service.dart';
 import '../../services/location_service.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
+import '../navigation/location_permission_screen.dart';
 import '../filters/route_filters_screen.dart';
 
 class RouteSearchScreen extends StatefulWidget {
@@ -32,6 +35,7 @@ class _RouteSearchScreenState extends State<RouteSearchScreen> {
   AddressCandidate? _origin;
   AddressCandidate? _destination;
   bool _locating = false;
+  bool _permissionGranted = false;
   late final AddressService _addressService = widget.addressService ?? AddressService();
   late final LocationService _locationService = widget.locationService ?? LocationService();
 
@@ -63,12 +67,38 @@ class _RouteSearchScreenState extends State<RouteSearchScreen> {
 
   Future<void> _useCurrentLocation() async {
     if (_locating) return;
+
+    // Explain why the location is needed before the system prompt appears.
+    // Shown only while the permission has not been requested yet, and never
+    // again once the user has granted it.
+    final permission = await _locationService.checkPermission();
+    if (!_permissionGranted && permission == LocationPermission.denied) {
+      if (!mounted) return;
+      final granted = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              LocationPermissionScreen(locationService: _locationService),
+        ),
+      );
+      if (!mounted) return;
+      if (granted == true) {
+        _permissionGranted = true;
+      } else {
+        _showMessage('Location access is off. You can still type a starting address.');
+        return;
+      }
+    }
+
     setState(() => _locating = true);
     try {
       final position = await _locationService.getCurrentPosition();
       if (!mounted) return;
       if (position == null) {
-        _showMessage('Posizione non disponibile. Controlla i permessi e il GPS.');
+        _showMessage(
+          'Location unavailable. Check your permissions and GPS.',
+          type: AppMessageType.error,
+        );
         return;
       }
 
@@ -79,8 +109,8 @@ class _RouteSearchScreenState extends State<RouteSearchScreen> {
           position.longitude,
         );
       } on AddressApiException catch (error) {
-        if (error.message.contains('fuori dal territorio')) {
-          _showMessage(error.message);
+        if (error.isOutsideServiceArea) {
+          _showMessage(error.message, type: AppMessageType.error);
           return;
         }
       } catch (_) {
@@ -88,7 +118,7 @@ class _RouteSearchScreenState extends State<RouteSearchScreen> {
       }
       if (!mounted) return;
 
-      final label = nearestAddress?.label ?? 'Posizione attuale';
+      final label = nearestAddress?.label ?? 'Current location';
       final candidate = AddressCandidate(
         label: label,
         officialLabel: nearestAddress?.officialLabel,
@@ -109,13 +139,19 @@ class _RouteSearchScreenState extends State<RouteSearchScreen> {
     }
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  void _showMessage(
+    String message, {
+    AppMessageType type = AppMessageType.info,
+  }) {
+    showAppMessage(context, message, type: type);
   }
 
   void openRoutePreferences() {
     if (!isInputValid) {
-      _showMessage('Seleziona un indirizzo valido dai suggerimenti per entrambi i campi.');
+      _showMessage(
+        'Select a valid address from the suggestions for both fields.',
+        type: AppMessageType.error,
+      );
       return;
     }
     Navigator.push(

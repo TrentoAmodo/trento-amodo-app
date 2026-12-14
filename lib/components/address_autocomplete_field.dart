@@ -259,7 +259,7 @@ class _AddressAutocompleteFieldState extends State<AddressAutocompleteField> {
                 prefixIcon: widget.onUseCurrentLocation == null
                     ? Icon(widget.icon)
                     : IconButton(
-                        tooltip: 'Usa la posizione attuale',
+                        tooltip: 'Use current location',
                         icon: Icon(widget.icon),
                         onPressed: widget.onUseCurrentLocation,
                       ),

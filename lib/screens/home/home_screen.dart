@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../components/address_autocomplete_field.dart';
+import '../../components/app_snack_bar.dart';
 import '../../components/primary_button.dart';
 import '../../components/secondary_button.dart';
 import '../../models/address_candidate.dart';
@@ -31,8 +32,10 @@ class _HomeScreenState extends State<HomeScreen> {
       final position = await _locationService.getCurrentPosition();
       if (!mounted) return;
       if (position == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Posizione non disponibile. Controlla i permessi e il GPS.')),
+        showAppMessage(
+          context,
+          'Location unavailable. Check your permissions and GPS.',
+          type: AppMessageType.error,
         );
         return;
       }
@@ -43,11 +46,9 @@ class _HomeScreenState extends State<HomeScreen> {
           position.longitude,
         );
       } on AddressApiException catch (error) {
-        if (error.message.contains('fuori dal territorio')) {
+        if (error.isOutsideServiceArea) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(error.message)),
-            );
+            showAppMessage(context, error.message, type: AppMessageType.error);
           }
           return;
         }
@@ -56,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
       if (!mounted) return;
 
-      final label = nearestAddress?.label ?? 'Posizione attuale';
+      final label = nearestAddress?.label ?? 'Current location';
       _originController.text = label;
       setState(() => _origin = AddressCandidate(
         label: label,
