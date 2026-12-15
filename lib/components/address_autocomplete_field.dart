@@ -198,7 +198,7 @@ class _AddressAutocompleteFieldState extends State<AddressAutocompleteField> {
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: const BorderSide(color: AppColors.border),
+              side: BorderSide(color: AppColors.border),
             ),
             child: ListView.separated(
               shrinkWrap: true,
@@ -206,7 +206,7 @@ class _AddressAutocompleteFieldState extends State<AddressAutocompleteField> {
               padding: EdgeInsets.zero,
               itemCount: _suggestions.length,
               separatorBuilder: (_, _) =>
-                  const Divider(height: 1, color: AppColors.border),
+                  Divider(height: 1, color: AppColors.border),
               itemBuilder: (context, index) {
                 final candidate = _suggestions[index];
 
@@ -234,7 +234,7 @@ class _AddressAutocompleteFieldState extends State<AddressAutocompleteField> {
       children: [
         Text(
           widget.label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 12,
             fontWeight: FontWeight.w500,
@@ -250,12 +250,12 @@ class _AddressAutocompleteFieldState extends State<AddressAutocompleteField> {
               key: _fieldKey,
               controller: widget.controller,
               focusNode: _focusNode,
-              style: const TextStyle(color: AppColors.textPrimary),
-              cursorColor: AppColors.primary,
+              style: TextStyle(color: AppColors.textPrimary),
+              cursorColor: AppColors.accent,
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 hintText: widget.hint,
-                hintStyle: const TextStyle(color: AppColors.textSecondary),
+                hintStyle: TextStyle(color: AppColors.textSecondary),
                 prefixIcon: widget.onUseCurrentLocation == null
                     ? Icon(widget.icon)
                     : IconButton(
@@ -271,11 +271,11 @@ class _AddressAutocompleteFieldState extends State<AddressAutocompleteField> {
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: AppColors.border),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.primary),
+                  borderSide: BorderSide(color: AppColors.accent),
                 ),
               ),
             ),
