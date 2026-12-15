@@ -24,7 +24,7 @@ class LocationPermissionScreen extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.my_location,
                     size: 36,
                     color: AppColors.textPrimary,
@@ -36,7 +36,7 @@ class LocationPermissionScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  const Text(
+                  Text(
                     'Live navigation needs access to your current '
                     'location. You can refuse and still view a route '
                     'on the map.',

@@ -112,7 +112,7 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
                         icon: const Icon(Icons.close),
                         onPressed: () => Navigator.pop(context),
                       ),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Route filters',
                           style: AppTypography.subheading,
@@ -131,7 +131,7 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'ROUTE PRIORITY',
                             style: AppTypography.caption,
                           ),
@@ -173,7 +173,7 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
                                             ? AppColors.textSecondary
                                             : AppColors.border,
                                       ),
-                                      labelStyle: const TextStyle(
+                                      labelStyle: TextStyle(
                                         color: AppColors.textPrimary,
                                       ),
                                       shape: RoundedRectangleBorder(
@@ -198,12 +198,12 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
                             ),
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          const Text(
+                          Text(
                             'ROUTE PREFERENCES',
                             style: AppTypography.caption,
                           ),
                           const SizedBox(height: AppSpacing.sm),
-                          const Text(
+                          Text(
                             'Select the preferences that matter to you.',
                             style: AppTypography.caption,
                           ),

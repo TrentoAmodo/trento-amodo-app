@@ -16,7 +16,7 @@ void showAppMessage(
   AppMessageType type = AppMessageType.info,
 }) {
   final isError = type == AppMessageType.error;
-  final accent = isError ? AppColors.error : AppColors.primary;
+  final accent = isError ? AppColors.error : AppColors.accent;
   final width = MediaQuery.sizeOf(context).width;
   final horizontalMargin = width > 560 ? (width - 480) / 2 : AppSpacing.md;
 

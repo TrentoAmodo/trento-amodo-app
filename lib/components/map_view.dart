@@ -3,6 +3,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:latlong2/latlong.dart';
 
+import '../theme/colors.dart';
+
 class MapView extends StatefulWidget {
   final bool showTiles;
   final List<Marker> markers;
@@ -26,18 +28,33 @@ class _MapViewState extends State<MapView> {
 
   static const String darkMapId = '01a237cf-5f0e-76d9-9fb0-31e87a5b4adc';
 
+  // Light basemap used when the light theme is active. Override with
+  // --dart-define=MAPTILER_LIGHT_MAP_ID=<map id> to use a custom style.
+  static const String lightMapId = String.fromEnvironment(
+    'MAPTILER_LIGHT_MAP_ID',
+    defaultValue: 'streets-v2-light',
+  );
+
   Future<vt.Style>? mapStyle;
+  bool? _styleIsDark;
+
+  bool get _usesVectorTiles => widget.showTiles && mapTilerApiKey.isNotEmpty;
+
+  void _loadStyle(bool dark) {
+    mapStyle?.then((style) => style.dispose()).ignore();
+    _styleIsDark = dark;
+    mapStyle = vt.StyleReader(
+      uri:
+          'https://api.maptiler.com/maps/${dark ? darkMapId : lightMapId}/style.json?key={key}',
+      apiKey: mapTilerApiKey,
+    ).read();
+  }
 
   @override
   void initState() {
     super.initState();
 
-    if (widget.showTiles && mapTilerApiKey.isNotEmpty) {
-      mapStyle = vt.StyleReader(
-        uri: 'https://api.maptiler.com/maps/$darkMapId/style.json?key={key}',
-        apiKey: mapTilerApiKey,
-      ).read();
-    }
+    if (_usesVectorTiles) _loadStyle(AppColors.isDark);
   }
 
   @override
@@ -48,6 +65,11 @@ class _MapViewState extends State<MapView> {
 
   @override
   Widget build(BuildContext context) {
+    // The basemap follows the app theme.
+    if (_usesVectorTiles && _styleIsDark != AppColors.isDark) {
+      _loadStyle(AppColors.isDark);
+    }
+
     if (mapStyle == null) {
       return buildMap();
     }
@@ -98,13 +120,13 @@ class _MapViewState extends State<MapView> {
           child: Container(
             constraints: const BoxConstraints(maxWidth: 280),
             padding: const EdgeInsets.all(4),
-            color: const Color(0xFF101914),
+            color: AppColors.background,
             child: Text(
               style != null
                   ? '© MapTiler | © OpenStreetMap contributors'
                   : '© OpenStreetMap contributors',
               textAlign: TextAlign.right,
-              style: const TextStyle(color: Color(0xFFDFE7E1), fontSize: 10),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
             ),
           ),
         ),

@@ -5,6 +5,7 @@ import '../../components/address_autocomplete_field.dart';
 import '../../components/map_view.dart';
 import '../../components/app_snack_bar.dart';
 import '../../components/primary_button.dart';
+import '../../components/settings_button.dart';
 import '../../models/address_candidate.dart';
 import '../../services/address_service.dart';
 import '../../services/location_service.dart';
@@ -12,6 +13,7 @@ import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../navigation/location_permission_screen.dart';
 import '../filters/route_filters_screen.dart';
+import '../settings/settings_screen.dart';
 
 class RouteSearchScreen extends StatefulWidget {
   final bool showTiles;
@@ -192,17 +194,8 @@ class _RouteSearchScreenState extends State<RouteSearchScreen> {
                   alignment: Alignment.topRight,
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.background,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: IconButton(
-                        icon: const Icon(Icons.settings_outlined),
-                        tooltip: 'Settings',
-                        onPressed: () {},
-                      ),
+                    child: SettingsButton(
+                      onPressed: () => SettingsScreen.open(context),
                     ),
                   ),
                 ),
@@ -231,7 +224,7 @@ class _RouteSearchScreenState extends State<RouteSearchScreen> {
                               Text('Where do you want to go?',
                                   style: Theme.of(context).textTheme.titleLarge),
                               const SizedBox(height: AppSpacing.sm),
-                              const Text(
+                              Text(
                                 'Plan a walk that fits your preferences',
                                 style: TextStyle(color: AppColors.textSecondary),
                               ),
