@@ -104,8 +104,8 @@ flutter_launcher_icons:
   web:
     generate: true
     image_path: "assets/images/trentoamodo_logo.png"
-    background_color: "#hexcode"
-    theme_color: "#hexcode"
+    background_color: "#022A41"
+    theme_color: "#022A41"
   macos:
     generate: true
     image_path: "assets/images/trentoamodo_logo.png"
