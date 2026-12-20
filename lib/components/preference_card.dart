@@ -27,7 +27,7 @@ class PreferenceCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: selected ? AppColors.primary : AppColors.border,
+          color: selected ? AppColors.accent : AppColors.border,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -37,7 +37,7 @@ class PreferenceCard extends StatelessWidget {
           vertical: 0,
         ),
         dense: true,
-        secondary: Icon(icon, color: AppColors.primary, size: 24),
+        secondary: Icon(icon, color: AppColors.accent, size: 24),
         title: Text(
           title,
           style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
@@ -45,7 +45,7 @@ class PreferenceCard extends StatelessWidget {
         subtitle: Text(description, style: AppTypography.caption),
         value: selected,
         onChanged: onChanged,
-        activeThumbColor: AppColors.background,
+        activeThumbColor: AppColors.onPrimary,
         activeTrackColor: AppColors.primary,
         inactiveThumbColor: AppColors.textSecondary,
         inactiveTrackColor: AppColors.border,

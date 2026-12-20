@@ -6,6 +6,11 @@ class InputField extends StatelessWidget {
   final String? label;
   final IconData? icon;
   final TextEditingController? controller;
+  final int? maxLines;
+  final int? minLines;
+  final int? maxLength;
+  final String? errorText;
+  final ValueChanged<String>? onChanged;
 
   const InputField({
     super.key,
@@ -13,6 +18,11 @@ class InputField extends StatelessWidget {
     this.label,
     this.icon,
     this.controller,
+    this.maxLines = 1,
+    this.minLines,
+    this.maxLength,
+    this.errorText,
+    this.onChanged,
   });
 
   @override
@@ -24,7 +34,7 @@ class InputField extends StatelessWidget {
         if (label != null) ...[
           Text(
             label!,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -34,11 +44,18 @@ class InputField extends StatelessWidget {
         ],
         TextField(
           controller: controller,
+          maxLines: maxLines,
+          minLines: minLines,
+          maxLength: maxLength,
+          onChanged: onChanged,
+          style: TextStyle(color: AppColors.textPrimary),
+          cursorColor: AppColors.accent,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
+            hintStyle: TextStyle(
               color: AppColors.textSecondary,
             ),
+            errorText: errorText,
             prefixIcon: icon != null ? Icon(icon) : null,
             prefixIconColor: AppColors.textSecondary,
             filled: true,
@@ -48,15 +65,23 @@ class InputField extends StatelessWidget {
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
+              borderSide: BorderSide(
                 color: AppColors.border,
               ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: AppColors.primary,
+              borderSide: BorderSide(
+                color: AppColors.accent,
               ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: AppColors.error),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: AppColors.error),
             ),
           ),
         ),
