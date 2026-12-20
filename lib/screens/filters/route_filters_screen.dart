@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../components/preference_card.dart';
 import '../../components/primary_button.dart';
 import '../../models/route_configuration.dart';
+import '../../models/address_candidate.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -11,11 +12,15 @@ import '../routes/route_comparison_screen.dart';
 class RouteFiltersScreen extends StatefulWidget {
   final String destination;
   final String startingPoint;
+  final AddressCandidate? origin;
+  final AddressCandidate? destinationAddress;
 
   const RouteFiltersScreen({
     super.key,
     required this.destination,
     required this.startingPoint,
+    this.origin,
+    this.destinationAddress,
   });
 
   @override
@@ -64,6 +69,10 @@ class _RouteFiltersScreenState extends State<RouteFiltersScreen> {
     final configuration = RouteConfiguration(
       startingPoint: widget.startingPoint,
       destination: widget.destination,
+      originLatitude: widget.origin?.latitude,
+      originLongitude: widget.origin?.longitude,
+      destinationLatitude: widget.destinationAddress?.latitude,
+      destinationLongitude: widget.destinationAddress?.longitude,
       priority: selectedPriority,
       preferences: selectedPreferences.toList(),
     );

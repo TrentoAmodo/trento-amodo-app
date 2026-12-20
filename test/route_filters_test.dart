@@ -1,8 +1,46 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trento_amodo/screens/filters/route_filters_screen.dart';
-import 'package:trento_amodo/screens/routes/route_search_screen.dart';
 import 'package:trento_amodo/screens/routes/route_comparison_screen.dart';
+import 'package:trento_amodo/screens/routes/route_search_screen.dart';
+import 'package:trento_amodo/services/address_service.dart';
+
+AddressService fakeAddressService() {
+  return AddressService(
+    client: MockClient((request) async {
+      final query = request.url.queryParameters['q'] ?? 'Trento';
+      return http.Response(
+        jsonEncode([
+          {
+            'label': '$query, Trento',
+            'latitude': 46.067,
+            'longitude': 11.121,
+            'matchType': 'Exact',
+            'score': 1.0,
+          },
+        ]),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }),
+  );
+}
+
+Future<void> enterAndSelect(
+  WidgetTester tester,
+  Finder field,
+  String query,
+) async {
+  await tester.enterText(field, query);
+  await tester.pump(const Duration(milliseconds: 350));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('$query, Trento').last);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('Route filters screen displays the main controls', (
@@ -147,6 +185,7 @@ void main() {
     expect(brighter.value, isFalse);
     expect(quieter.value, isTrue);
   });
+
   testWidgets('Reset restores default route filters', (
     WidgetTester tester,
   ) async {
@@ -186,18 +225,25 @@ void main() {
       expect(preference.value, isFalse);
     }
   });
+
   testWidgets('Closing route filters preserves route search input', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(home: RouteSearchScreen(showTiles: false)),
+      MaterialApp(
+        home: RouteSearchScreen(
+          showTiles: false,
+          addressService: fakeAddressService(),
+        ),
+      ),
     );
 
-    await tester.enterText(find.byType(TextField).at(0), 'Piazza Duomo');
-
-    await tester.enterText(find.byType(TextField).at(1), 'Trento Station');
-
-    await tester.pumpAndSettle();
+    await enterAndSelect(tester, find.byType(TextField).at(0), 'Piazza Duomo');
+    await enterAndSelect(
+      tester,
+      find.byType(TextField).at(1),
+      'Trento Station',
+    );
 
     await tester.tap(find.text('Choose route preferences'));
     await tester.pumpAndSettle();
@@ -208,9 +254,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(RouteSearchScreen), findsOneWidget);
-    expect(find.text('Piazza Duomo'), findsOneWidget);
-    expect(find.text('Trento Station'), findsOneWidget);
+    expect(find.text('Piazza Duomo, Trento'), findsOneWidget);
+    expect(find.text('Trento Station, Trento'), findsOneWidget);
   });
+
   testWidgets('Compare routes passes selected route configuration', (
     WidgetTester tester,
   ) async {
@@ -275,6 +322,7 @@ void main() {
     expect(screen.configuration.priority, 'Balanced');
     expect(screen.configuration.preferences, isEmpty);
   });
+
   testWidgets('Route preferences have switches and descriptions', (
     WidgetTester tester,
   ) async {
@@ -304,6 +352,7 @@ void main() {
       expect(preference.value, isFalse);
     }
   });
+
   testWidgets('Balanced priority shows its description', (
     WidgetTester tester,
   ) async {
@@ -321,6 +370,7 @@ void main() {
       findsOneWidget,
     );
   });
+
   testWidgets('Priority description updates when selection changes', (
     WidgetTester tester,
   ) async {
@@ -346,6 +396,7 @@ void main() {
       findsOneWidget,
     );
   });
+
   testWidgets('Desktop displays preferences in two columns', (
     WidgetTester tester,
   ) async {
@@ -373,6 +424,7 @@ void main() {
     expect(brighter.dy, equals(quieter.dy));
     expect(quieter.dx, greaterThan(brighter.dx));
   });
+
   testWidgets('Mobile displays preferences in one column', (
     WidgetTester tester,
   ) async {
