@@ -4,6 +4,7 @@ import '../../models/route_configuration.dart';
 import '../../models/walking_route.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
+import '../navigation/live_navigation_screen.dart';
 
 class RouteDetailsScreen extends StatelessWidget {
   final WalkingRoute route;
@@ -513,13 +514,24 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildNavigationButton() {
+  Widget _buildNavigationButton(BuildContext context) {
     return Column(
       children: [
         SizedBox(
           width: double.infinity,
           child: ElevatedButton(
-            onPressed: null,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => LiveNavigationScreen(
+                    route: route,
+                    configuration: configuration,
+                    routeTitle: routeTitle,
+                  ),
+                ),
+              );
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: AppColors.onPrimary,
@@ -537,11 +549,6 @@ class RouteDetailsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(
-          'Live navigation is not available yet.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-        ),
       ],
     );
   }
@@ -575,7 +582,7 @@ class RouteDetailsScreen extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: _buildNavigationButton(),
+                  child: _buildNavigationButton(context),
                 ),
               ],
             ),

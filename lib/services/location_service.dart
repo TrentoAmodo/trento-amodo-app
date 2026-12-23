@@ -126,6 +126,16 @@ class LocationService {
     }
   }
 
+  /// Provides continuous location updates during navigation.
+  Stream<Position> watchPosition() {
+    return Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 5,
+      ),
+    );
+  }
+
   static Future<Position> _defaultPositionProvider() =>
       Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(

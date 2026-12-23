@@ -10,6 +10,8 @@ class MapView extends StatefulWidget {
   final List<Marker> markers;
   final List<Polyline> polylines;
   final EdgeInsets routePadding;
+  final MapController? mapController;
+  final VoidCallback? onMapReady;
 
   const MapView({
     super.key,
@@ -17,6 +19,8 @@ class MapView extends StatefulWidget {
     this.markers = const [],
     this.polylines = const [],
     this.routePadding = const EdgeInsets.all(50),
+    this.mapController,
+    this.onMapReady,
   });
 
   @override
@@ -98,7 +102,9 @@ class _MapViewState extends State<MapView> {
         .toList();
 
     return FlutterMap(
+      mapController: widget.mapController,
       options: MapOptions(
+        onMapReady: widget.onMapReady,
         initialCenter: const LatLng(46.0748, 11.1217),
         initialZoom: 14,
         maxZoom: 21,
