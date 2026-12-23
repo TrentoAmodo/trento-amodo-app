@@ -7,6 +7,7 @@ import '../../models/walking_route.dart';
 import '../../services/route_service.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
+import 'route_details_screen.dart';
 
 class RouteComparisonScreen extends StatefulWidget {
   final RouteConfiguration configuration;
@@ -126,8 +127,10 @@ class _RouteComparisonScreenState extends State<RouteComparisonScreen> {
 
   String _preferenceSummary(WalkingRoute route) {
     return route.preferences
-        .where((assessment) =>
-            widget.configuration.preferences.contains(assessment.preference))
+        .where(
+          (assessment) =>
+              widget.configuration.preferences.contains(assessment.preference),
+        )
         .map(_formatPreference)
         .join(' · ');
   }
@@ -393,7 +396,20 @@ class _RouteComparisonScreenState extends State<RouteComparisonScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: null,
+              onPressed: () {
+                final selectedRoute = routes[selectedIndex];
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => RouteDetailsScreen(
+                      route: selectedRoute,
+                      configuration: widget.configuration,
+                      routeTitle: _routeTitle(selectedRoute),
+                    ),
+                  ),
+                );
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.onPrimary,
