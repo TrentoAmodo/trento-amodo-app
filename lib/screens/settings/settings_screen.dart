@@ -9,6 +9,7 @@ import '../../theme/spacing.dart';
 import '../../theme/theme_controller.dart';
 import '../../theme/typography.dart';
 import 'about_screen.dart';
+import '../auth/login_screen.dart';
 import 'feedback_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -51,6 +52,15 @@ class SettingsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Text('ACCOUNT', style: AppTypography.caption),
+                          const SizedBox(height: AppSpacing.sm),
+                          SettingsTile(
+                            icon: Icons.person_outline,
+                            title: 'Sign in',
+                            subtitle: 'Log in to your TrentoAModo account',
+                            onTap: () => LoginScreen.open(context),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
                           Text('APPEARANCE', style: AppTypography.caption),
                           const SizedBox(height: AppSpacing.sm),
                           ListenableBuilder(

@@ -11,6 +11,13 @@ class InputField extends StatelessWidget {
   final int? maxLength;
   final String? errorText;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final bool obscureText;
+  final bool enabled;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
+  final Widget? suffixIcon;
 
   const InputField({
     super.key,
@@ -23,6 +30,13 @@ class InputField extends StatelessWidget {
     this.maxLength,
     this.errorText,
     this.onChanged,
+    this.onSubmitted,
+    this.obscureText = false,
+    this.enabled = true,
+    this.keyboardType,
+    this.textInputAction,
+    this.autofillHints,
+    this.suffixIcon,
   });
 
   @override
@@ -48,6 +62,12 @@ class InputField extends StatelessWidget {
           minLines: minLines,
           maxLength: maxLength,
           onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          obscureText: obscureText,
+          enabled: enabled,
+          keyboardType: keyboardType,
+          textInputAction: textInputAction,
+          autofillHints: autofillHints,
           style: TextStyle(color: AppColors.textPrimary),
           cursorColor: AppColors.accent,
           decoration: InputDecoration(
@@ -58,6 +78,8 @@ class InputField extends StatelessWidget {
             errorText: errorText,
             prefixIcon: icon != null ? Icon(icon) : null,
             prefixIconColor: AppColors.textSecondary,
+            suffixIcon: suffixIcon,
+            suffixIconColor: AppColors.textSecondary,
             filled: true,
             fillColor: AppColors.surface,
             border: OutlineInputBorder(
