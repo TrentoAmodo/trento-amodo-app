@@ -8,18 +8,17 @@ import '../../components/secondary_button.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../services/auth_service.dart';
+import '../../services/auth_session.dart';
+import 'auth_form.dart';
+import 'forgot_password_screen.dart';
+import 'register_screen.dart';
 
-/// Login screen (front end only).
-///
-/// No authentication endpoint exists yet, so by default a valid form only
-/// shows an informative message. Pass [onLogin] to plug in the real
-/// authentication once the backend is available.
 class LoginScreen extends StatefulWidget {
-  /// Called with the trimmed e-mail and the password when the form is valid.
-  /// Throw to show a generic error message.
-  final Future<void> Function(String email, String password)? onLogin;
+  /// Optional, mainly for tests.
+  final AuthService? service;
 
-  const LoginScreen({super.key, this.onLogin});
+  const LoginScreen({super.key, this.service});
 
   /// Opens the login screen on top of the current screen.
   static Future<void> open(BuildContext context) {
@@ -34,7 +33,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  late final _service = widget.service ?? AuthService();
 
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -52,7 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final emailError = email.isEmpty
         ? 'Please enter your e-mail address.'
-        : (_emailPattern.hasMatch(email)
+        : (emailPattern.hasMatch(email)
               ? null
               : 'Please enter a valid e-mail address.');
     final passwordError = password.isEmpty ? 'Please enter your password.' : null;
@@ -63,31 +62,33 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     if (emailError != null || passwordError != null) return;
 
-    final onLogin = widget.onLogin;
-    if (onLogin == null) {
-      showAppMessage(context, 'Sign in is not available yet.');
-      return;
-    }
-
     setState(() => _submitting = true);
     try {
-      await onLogin(email, password);
+      await AuthSession.save(await _service.login(email, password));
       if (!mounted) return;
+      showAppMessage(context, 'Signed in.');
       if (Navigator.canPop(context)) Navigator.pop(context);
-    } catch (_) {
-      if (!mounted) return;
-      showAppMessage(
-        context,
-        'Sign in failed. Please check your details and try again.',
-        type: AppMessageType.error,
-      );
+    } on AuthException catch (e) {
+      if (mounted) showAppMessage(context, e.message, type: AppMessageType.error);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
-  void _comingSoon(String feature) =>
-      showAppMessage(context, '$feature is not available yet.');
+  Future<void> _forgotPassword() => Navigator.push<void>(
+    context,
+    MaterialPageRoute<void>(builder: (_) => ForgotPasswordScreen(service: _service)),
+  );
+
+  Future<void> _createAccount() async {
+    final created = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(builder: (_) => RegisterScreen(service: _service)),
+    );
+    if (created != true || !mounted) return;
+    showAppMessage(context, 'Account created. You are signed in.');
+    if (Navigator.canPop(context)) Navigator.pop(context);
+  }
 
   @override
   void dispose() {
@@ -212,8 +213,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 style: TextButton.styleFrom(
                                   foregroundColor: AppColors.accent,
                                 ),
-                                onPressed: () =>
-                                    _comingSoon('Password recovery'),
+                                onPressed: _submitting ? null : _forgotPassword,
                                 child: const Text('Forgot password?'),
                               ),
                             ),
@@ -272,8 +272,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   style: TextButton.styleFrom(
                                     foregroundColor: AppColors.accent,
                                   ),
-                                  onPressed: () =>
-                                      _comingSoon('Account creation'),
+                                  onPressed: _submitting ? null : _createAccount,
                                   child: const Text('Create an account'),
                                 ),
                               ],

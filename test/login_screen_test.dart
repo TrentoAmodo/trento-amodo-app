@@ -1,3 +1,10 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:trento_amodo/services/auth_service.dart';
+import 'package:trento_amodo/services/auth_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trento_amodo/main.dart';
@@ -9,11 +16,15 @@ void main() {
 
   Future<void> pumpLogin(
     WidgetTester tester, {
-    Future<void> Function(String, String)? onLogin,
+    MockClientHandler? handler,
   }) async {
+    SharedPreferences.setMockInitialValues({});
+    final service = AuthService(
+      client: MockClient(handler ?? (_) async => http.Response('', 401)),
+    );
     await tester.binding.setSurfaceSize(const Size(800, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(MaterialApp(home: LoginScreen(onLogin: onLogin)));
+    await tester.pumpWidget(MaterialApp(home: LoginScreen(service: service)));
   }
 
   testWidgets('the login screen opens from the settings', (tester) async {
@@ -32,7 +43,10 @@ void main() {
 
   testWidgets('empty fields show validation errors', (tester) async {
     var calls = 0;
-    await pumpLogin(tester, onLogin: (_, __) async => calls++);
+    await pumpLogin(tester, handler: (_) async {
+      calls++;
+      return http.Response('', 401);
+    });
 
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign in'));
     await tester.pump();
@@ -65,35 +79,34 @@ void main() {
     expect(obscured(), isFalse);
   });
 
-  testWidgets('a valid form calls onLogin with trimmed e-mail', (tester) async {
-    String? email;
-    String? password;
-    await pumpLogin(
-      tester,
-      onLogin: (e, p) async {
-        email = e;
-        password = p;
-      },
-    );
+  testWidgets('a valid login stores the session', (tester) async {
+    Object? sent;
+    await pumpLogin(tester, handler: (request) async {
+      sent = jsonDecode(request.body);
+      return http.Response(
+        '{"email":"a@b.it","token":"t","expiresAt":"2099-01-01T00:00:00Z"}',
+        200,
+      );
+    });
+    addTearDown(() => AuthSession.user.value = null);
 
     await tester.enterText(find.byType(TextField).first, '  a@b.it ');
     await tester.enterText(find.byType(TextField).last, 'secret');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign in'));
     await tester.pumpAndSettle();
 
-    expect(email, 'a@b.it');
-    expect(password, 'secret');
+    expect(sent, {'email': 'a@b.it', 'password': 'secret'});
+    expect(AuthSession.user.value?.token, 't');
   });
 
-  testWidgets('without a backend a valid form shows an info message',
-      (tester) async {
+  testWidgets('wrong credentials show an error', (tester) async {
     await pumpLogin(tester);
 
     await tester.enterText(find.byType(TextField).first, 'a@b.it');
     await tester.enterText(find.byType(TextField).last, 'secret');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign in'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text('Sign in is not available yet.'), findsOneWidget);
+    expect(find.text('Wrong e-mail or password.'), findsOneWidget);
   });
 }

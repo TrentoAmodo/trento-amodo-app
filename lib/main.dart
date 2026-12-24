@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'services/auth_session.dart';
 import 'theme/colors.dart';
 import 'theme/theme.dart';
 import 'theme/theme_controller.dart';
 import 'screens/onboarding/welcome_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AuthSession.restore();
   runApp(const TrentoAModo());
 }
 

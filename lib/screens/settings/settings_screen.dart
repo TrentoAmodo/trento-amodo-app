@@ -4,6 +4,8 @@ import '../../app_info.dart';
 import '../../components/app_choice_chip.dart';
 import '../../components/screen_header.dart';
 import '../../components/settings_tile.dart';
+import '../../services/auth_service.dart';
+import '../../services/auth_session.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/theme_controller.dart';
@@ -24,6 +26,15 @@ class SettingsScreen extends StatelessWidget {
       context,
       MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
     );
+  }
+
+  Future<void> _signOut(AuthUser user) async {
+    await AuthSession.clear();
+    try {
+      await AuthService().logout(user.token);
+    } on AuthException {
+      // Already signed out on this device; the token expires on the server.
+    }
   }
 
   @override
@@ -54,11 +65,21 @@ class SettingsScreen extends StatelessWidget {
                         children: [
                           Text('ACCOUNT', style: AppTypography.caption),
                           const SizedBox(height: AppSpacing.sm),
-                          SettingsTile(
-                            icon: Icons.person_outline,
-                            title: 'Sign in',
-                            subtitle: 'Log in to your TrentoAModo account',
-                            onTap: () => LoginScreen.open(context),
+                          ValueListenableBuilder(
+                            valueListenable: AuthSession.user,
+                            builder: (context, user, _) => user == null
+                                ? SettingsTile(
+                                    icon: Icons.person_outline,
+                                    title: 'Sign in',
+                                    subtitle: 'Log in to your TrentoAModo account',
+                                    onTap: () => LoginScreen.open(context),
+                                  )
+                                : SettingsTile(
+                                    icon: Icons.logout,
+                                    title: 'Sign out',
+                                    subtitle: user.email,
+                                    onTap: () => _signOut(user),
+                                  ),
                           ),
                           const SizedBox(height: AppSpacing.lg),
                           Text('APPEARANCE', style: AppTypography.caption),
