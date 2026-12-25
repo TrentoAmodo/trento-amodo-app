@@ -9,12 +9,18 @@ class MapView extends StatefulWidget {
   final bool showTiles;
   final List<Marker> markers;
   final List<Polyline> polylines;
+  final EdgeInsets routePadding;
+  final MapController? mapController;
+  final VoidCallback? onMapReady;
 
   const MapView({
     super.key,
     this.showTiles = true,
     this.markers = const [],
     this.polylines = const [],
+    this.routePadding = const EdgeInsets.all(50),
+    this.mapController,
+    this.onMapReady,
   });
 
   @override
@@ -91,11 +97,24 @@ class _MapViewState extends State<MapView> {
   }
 
   Widget buildMap({vt.Style? style}) {
+    final routePoints = widget.polylines
+        .expand((polyline) => polyline.points)
+        .toList();
+
     return FlutterMap(
-      options: const MapOptions(
-        initialCenter: LatLng(46.0748, 11.1217),
+      mapController: widget.mapController,
+      options: MapOptions(
+        onMapReady: widget.onMapReady,
+        initialCenter: const LatLng(46.0748, 11.1217),
         initialZoom: 14,
         maxZoom: 21,
+        initialCameraFit: routePoints.length >= 2
+            ? CameraFit.bounds(
+                bounds: LatLngBounds.fromPoints(routePoints),
+                padding: widget.routePadding,
+                maxZoom: 18,
+              )
+            : null,
       ),
       children: [
         if (widget.showTiles)
@@ -113,7 +132,7 @@ class _MapViewState extends State<MapView> {
               userAgentPackageName: 'org.trentoamodo.app',
             ),
         if (widget.polylines.isNotEmpty)
-          PolylineLayer(polylines: widget.polylines),
+          PolylineLayer(polylines: widget.polylines, drawInSingleWorld: true),
         if (widget.markers.isNotEmpty) MarkerLayer(markers: widget.markers),
         Align(
           alignment: Alignment.bottomRight,
