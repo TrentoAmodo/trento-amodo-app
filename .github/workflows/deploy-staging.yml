@@ -1,0 +1,172 @@
+name: Deploy to Staging
+
+on:
+  push:
+    branches: [main]
+
+# Never run two deploys at once; a newer push waits for the current one.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.50.4"
+  API_BASE_URL: https://trento-amodo-api.briansivieri.com
+  WEB_ARCHIVE: trento-amodo-web.tar.gz
+  DEPLOY_USER: tam-deploy
+  DEPLOY_BASE_PATH: /var/www/trento-amodo-app
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter test
+
+  web:
+    needs: [analyze, test]
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://trento-amodo.briansivieri.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      # Same scheme as the backend: date + run number.
+      - name: Compute release version
+        id: version
+        run: echo "value=$(date -u +%Y%m%d)-${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      # Without the MapTiler key the app falls back to the OpenStreetMap tiles.
+      - name: Build
+        env:
+          MAPTILER_API_KEY: ${{ secrets.MAPTILER_API_KEY }}
+        run: >
+          flutter build web --release
+          --build-number "${{ github.run_number }}"
+          --dart-define=API_BASE_URL="$API_BASE_URL"
+          --dart-define=MAPTILER_API_KEY="$MAPTILER_API_KEY"
+
+      - name: Create release archive
+        run: tar -czf "$WEB_ARCHIVE" -C build/web .
+
+      - name: Upload archive to staging server
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.T55_STAGING_DEPLOY_HOST }}
+          username: ${{ env.DEPLOY_USER }}
+          key: ${{ secrets.T55_STAGING_DEPLOY_KEY }}
+          source: ${{ env.WEB_ARCHIVE }}
+          target: /tmp
+
+      # nginx serves the `current` symlink, so no service restart is needed.
+      - name: Release on staging server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.T55_STAGING_DEPLOY_HOST }}
+          username: ${{ env.DEPLOY_USER }}
+          key: ${{ secrets.T55_STAGING_DEPLOY_KEY }}
+          script: |
+            set -euo pipefail
+
+            VERSION="${{ steps.version.outputs.value }}"
+            BASE_PATH="${{ env.DEPLOY_BASE_PATH }}"
+            RELEASE_DIR="$BASE_PATH/releases/$VERSION"
+
+            mkdir -p "$RELEASE_DIR"
+            tar -xzf "/tmp/${{ env.WEB_ARCHIVE }}" -C "$RELEASE_DIR"
+            rm -f "/tmp/${{ env.WEB_ARCHIVE }}"
+            ln -sfn "$RELEASE_DIR" "$BASE_PATH/current"
+
+            # Keep the five most recent releases.
+            cd "$BASE_PATH/releases"
+            ls -1dt */ | tail -n +6 | xargs -r rm -rf
+
+            echo "Deployed version $VERSION"
+
+  android:
+    needs: [analyze, test]
+    runs-on: ubuntu-latest
+    environment: staging # Holds the signing secrets.
+    permissions:
+      contents: write # Creates the GitHub release.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      # Every release must be signed with the same key, or Android refuses to
+      # install an update over the previous version.
+      - name: Set up release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Android signing secrets are missing, see deploy/SERVER_SETUP.md"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=upload"
+          } > android/key.properties
+
+      - name: Compute release tag
+        id: version
+        run: |
+          NAME="$(sed -nE 's/^version: *([0-9.]+).*/\1/p' pubspec.yaml)"
+          echo "tag=v$NAME-staging.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        env:
+          MAPTILER_API_KEY: ${{ secrets.MAPTILER_API_KEY }}
+        run: >
+          flutter build apk --release
+          --build-number "${{ github.run_number }}"
+          --dart-define=API_BASE_URL="$API_BASE_URL"
+          --dart-define=MAPTILER_API_KEY="$MAPTILER_API_KEY"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          APK="trento-amodo-$TAG.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$APK"
+          # A re-run of the same workflow run reuses its release.
+          gh release view "$TAG" > /dev/null 2>&1 \
+            || gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --prerelease --generate-notes
+          gh release upload "$TAG" "$APK" --clobber

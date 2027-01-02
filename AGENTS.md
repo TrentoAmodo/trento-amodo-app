@@ -65,6 +65,11 @@ Ask for clarification when requirements are unclear.
 - Create a separate feature branch for each user story
 - Use clear commit messages in English
 - Follow Conventional Commits, such as feat, fix, docs and test
+- Use Conventional Branch names, such as `feature/...` and `fix/...`
+- Jira traceability: link every change to the code to a Jira issue in project `TA` (https://t55trentoamodo.atlassian.net), either in the branch name (e.g. `feature/TA-22-route-search`) or in the commit message (e.g. a `Refs: TA-22` footer)
+- If no Jira issue exists for the work, create or ask for one before starting
+- Before committing or opening a pull request, check that the `TA` reference is present
+- Write branch names, commit messages, pull requests and Jira content in English
 - Create pull requests towards `dev`
 - Request a review from another team member before merging a completed user story
 - Never commit, push or merge without explicit permission

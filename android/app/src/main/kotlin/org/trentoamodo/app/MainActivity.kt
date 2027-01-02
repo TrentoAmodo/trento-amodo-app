@@ -1,4 +1,4 @@
-package com.example.trento_amodo
+package org.trentoamodo.app
 
 import io.flutter.embedding.android.FlutterActivity
 
