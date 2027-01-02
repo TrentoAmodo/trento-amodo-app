@@ -97,6 +97,14 @@ The project structure will be extended as new features are implemented.
 
 To test a feature that has not been merged yet, switch to its corresponding feature branch and run `flutter pub get` again.
 
+## Staging releases
+
+Merging `dev` into `main` deploys the web app to https://trento-amodo.briansivieri.com and publishes an Android APK in the [GitHub releases](https://github.com/TrentoAmodo/trento-amodo-app/releases). Both use the staging API.
+
+To install the app, open the latest release on an Android phone, download the `.apk` file and allow the installation from your browser when asked.
+
+See [deploy/SERVER_SETUP.md](deploy/SERVER_SETUP.md) for the one-time server and secrets setup.
+
 ## Project status
 
 The frontend is currently under development.
